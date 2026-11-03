@@ -19,6 +19,7 @@ require __DIR__ . '/bootstrap.php';
 use NanoFactura\Client;
 use NanoFactura\Constants\Concepto;
 use NanoFactura\Constants\CondicionIva;
+use NanoFactura\Constants\CondicionVenta;
 use NanoFactura\Constants\Provincia;
 use NanoFactura\Constants\TipoComprobante;
 use NanoFactura\Constants\TipoDocumento;
@@ -28,7 +29,7 @@ $nanofactura = new Client();
 // Todo el mes en curso, con vencimiento a diez días del cierre.
 $desde = date('Ym01');
 $hasta = date('Ymt');
-$vencimiento = date('Ymd', strtotime('first day of next month +9 days'));
+$vencimiento = date('Ym10', strtotime('first day of next month'));
 
 $comprobante = $nanofactura->emitirComprobante([
     'posNumber' => puntoDeVenta(),
@@ -42,7 +43,7 @@ $comprobante = $nanofactura->emitirComprobante([
 
     'customer' => [
         'docType' => TipoDocumento::CUIT,
-        'docNumber' => '30123456789',
+        'docNumber' => '30703088534',
         'name' => 'ESTUDIO CONTABLE NORTE S.R.L.',
         'address' => 'Av. Colón 780, Córdoba',
         'stateId' => Provincia::CORDOBA,
@@ -71,6 +72,11 @@ $comprobante = $nanofactura->emitirComprobante([
     // ],
 
     'externalReference' => 'ABONO-' . substr($desde, 0, 6),
+
+    // Condición de venta: se imprime en el comprobante. Hasta 3, sin repetir; con OTRA,
+    // `otherSaleCondition` es el texto que va en su lugar (máx. 40).
+    'saleConditions' => [CondicionVenta::TRANSFERENCIA_BANCARIA],
+    // 'saleConditions' => [CondicionVenta::CONTADO, CondicionVenta::OTRA], 'otherSaleCondition' => 'Mercado Pago',
 ]);
 
 echo "✅ Factura de servicios emitida\n";

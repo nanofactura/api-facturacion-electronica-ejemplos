@@ -19,6 +19,7 @@ import {
 	CONDICION_IVA,
 	PROVINCIAS,
 } from '../src/constants/index.js'
+import { hoy } from './_utils.js'
 
 const nanofactura = new NanoFactura()
 const posNumber = Number(process.env.NANOFACTURA_POS_NUMBER ?? 1)
@@ -104,10 +105,6 @@ const notaCredito = await nanofactura.emitirComprobante({
 console.log(`Nota de crédito  · Nº ${notaCredito.voucherNumber} · $ ${notaCredito.totalAmount}`)
 console.log(`\n✅ Factura ${formatear(posNumber, factura.voucherNumber)} anulada.`)
 console.log('   Los dos comprobantes quedan en tu historial: así lo entiende ARCA.')
-
-function hoy() {
-	return new Date().toISOString().slice(0, 10).replaceAll('-', '')
-}
 
 function formatear(pos, numero) {
 	return `${String(pos).padStart(4, '0')}-${String(numero).padStart(8, '0')}`

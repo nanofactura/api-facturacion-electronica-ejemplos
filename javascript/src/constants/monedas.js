@@ -1,8 +1,9 @@
 /**
  * Moneda del comprobante. Campo `currency.id` · en ARCA, `MonId`.
  *
- * Si no es PESOS, tenés que mandar `currency.quotation` con la cotización del día contra el peso:
- * la API no la busca por vos, porque qué tipo de cambio aplicar es una decisión tuya.
+ * Si no es PESOS, tenés que mandar `currency.quotation` con la cotización contra el peso: la
+ * emisión no la completa sola. La que ARCA toma de referencia la da `consultarCotizacion()`
+ * (ejemplo 11); muy lejos de ésa, ARCA rechaza el comprobante.
  *
  * Los `price` de los ítems van EN LA MONEDA DEL COMPROBANTE, no convertidos a pesos.
  *

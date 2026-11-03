@@ -42,6 +42,7 @@ condición fiscal, las tablas de códigos y el manejo de errores.
 - [Monedas](https://asistentefacturaelectronica.com/ayuda/api/tablas/monedas.md): Pesos, dólar, euro, y cómo informar la cotización.
 - [Tributos](https://asistentefacturaelectronica.com/ayuda/api/tablas/tributos.md): Ingresos Brutos, percepciones, impuestos internos.
 - [Provincias](https://asistentefacturaelectronica.com/ayuda/api/tablas/provincias.md): Los 24 códigos de provincia para el campo stateId.
+- [Condiciones de venta](https://asistentefacturaelectronica.com/ayuda/api/tablas/condiciones-de-venta.md): Contado, tarjeta, transferencia, cuenta corriente: se imprimen en el comprobante.
 
 ## Este repositorio
 

@@ -28,7 +28,7 @@ Páginas sueltas, si necesitás sólo una:
 ```
 javascript/src/client.js        cliente HTTP + errores + reintentos
 javascript/src/constants/       tablas de códigos de ARCA
-javascript/examples/            10 ejemplos numerados
+javascript/examples/            12 ejemplos numerados
 
 php/src/Client.php              lo mismo, en PHP 8.1+
 php/src/Constants/
@@ -39,7 +39,7 @@ python/nanofactura/constants/
 python/examples/
 ```
 
-Los tres lenguajes implementan el **mismo** contrato y los **mismos** diez ejemplos. Si tenés que agregar algo en uno, agregalo en los tres.
+Los tres lenguajes implementan el **mismo** contrato y los **mismos** doce ejemplos. Si tenés que agregar algo en uno, agregalo en los tres.
 
 ## Reglas al escribir código con esta API
 

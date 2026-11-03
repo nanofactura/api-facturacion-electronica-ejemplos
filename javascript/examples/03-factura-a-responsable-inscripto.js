@@ -15,10 +15,12 @@ import {
 	CONCEPTO,
 	TIPO_DOCUMENTO,
 	CONDICION_IVA,
+	CONDICION_VENTA,
 	ALICUOTA_IVA,
 	UNIDAD,
 	PROVINCIAS,
 } from '../src/constants/index.js'
+import { hoy } from './_utils.js'
 
 const nanofactura = new NanoFactura()
 
@@ -36,7 +38,7 @@ const comprobante = await nanofactura.emitirComprobante({
 	customer: {
 		// En Factura A el documento tiene que ser CUIT y la condición Responsable Inscripto.
 		docType: TIPO_DOCUMENTO.CUIT,
-		docNumber: '30123456789',
+		docNumber: '30703088534',
 		name: 'DISTRIBUIDORA DEL LITORAL S.A.',
 		address: 'Av. Pellegrini 2500, Rosario',
 		stateId: PROVINCIAS.SANTA_FE,
@@ -79,6 +81,11 @@ const comprobante = await nanofactura.emitirComprobante({
 
 	externalReference: 'OC-2026-1188',
 
+	// Condición de venta: se imprime en el comprobante. Hasta 3, sin repetir; con OTRA,
+	// `otherSaleCondition` es el texto que va en su lugar (máx. 40).
+	saleConditions: [CONDICION_VENTA.CUENTA_CORRIENTE],
+	// saleConditions: [CONDICION_VENTA.CONTADO, CONDICION_VENTA.OTRA], otherSaleCondition: 'Mercado Pago',
+
 	// ── Todo lo demás que acepta la API ──────────────────────────────────────
 	//
 	// Ninguno hace falta para emitir. Los que usan constantes que este ejemplo todavía no importa
@@ -95,7 +102,8 @@ const comprobante = await nanofactura.emitirComprobante({
 	// siempre a 2, que es lo que exige ARCA:
 	// settings: { quantityPrecision: 4, pricePrecision: 4 },
 	//
-	// Por defecto pesos a 1. Con moneda extranjera, la cotización del día la ponés vos:
+	// Por defecto pesos a 1. Con moneda extranjera, la cotización de ARCA para la fecha del
+	// comprobante la da consultarCotizacion() (ejemplo 11):
 	// currency: { id: MONEDA.DOLAR, quotation: 1150 },
 	// cancelsInSameForeignCurrency: 'S',      // 'S' o 'N', sólo con moneda extranjera
 	//
@@ -123,7 +131,3 @@ console.log(`   Total:  $ ${comprobante.totalAmount}`)
 console.log('\nEl total es la suma de los precios que mandaste: 50 × $6.050 + $110.500 = $413.000.')
 console.log('La API lo reparte en neto ($350.000) e IVA ($63.000), arma el desglose por alícuota y')
 console.log('se lo informa a ARCA. El comprobante A los imprime discriminados.')
-
-function hoy() {
-	return new Date().toISOString().slice(0, 10).replaceAll('-', '')
-}

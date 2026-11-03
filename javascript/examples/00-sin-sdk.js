@@ -31,7 +31,10 @@ if (!API_KEY || !ID_EMPRESA) {
 		posNumber: POS_NUMBER,
 		voucherType: 11, // 11 Factura C · 1 Factura A · 6 Factura B · 13/3/8 notas de crédito
 		concept: 1, // 1 productos · 2 servicios · 3 ambos
-		voucherDate: new Date().toISOString().slice(0, 10).replaceAll('-', ''), // YYYYMMDD
+		// YYYYMMDD, el día argentino: la fecha UTC ya es la de mañana entre las 21 y las 24.
+		voucherDate: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' })
+			.format(new Date())
+			.replaceAll('-', ''),
 
 		customer: {
 			docType: 96, // 80 CUIT · 86 CUIL · 96 DNI · 99 sin identificar
@@ -69,6 +72,8 @@ if (!API_KEY || !ID_EMPRESA) {
 		// legend: '¡Gracias por su compra!',      // leyenda impresa. Máx. 200
 		// comments: 'Retira por sucursal Centro', // nota interna: se guarda, NO se imprime. Máx. 512
 		// additionalData: { vendedor: 'ML-22', canal: 'web' }, // objeto libre que viaja con el comprobante
+		// saleConditions: ['CONTADO', 'OTRA'],   // condición de venta impresa: hasta 3 claves, sin repetir
+		// otherSaleCondition: 'Mercado Pago',    // sólo con 'OTRA': se imprime en su lugar. Máx. 40
 
 		// Con concept 2 o 3, las tres fechas del período son OBLIGATORIAS:
 		// serviceFrom: '20260801',
@@ -80,7 +85,8 @@ if (!API_KEY || !ID_EMPRESA) {
 		// 	{ voucherType: 11, posNumber: 1, voucherNumber: 45 /*, cuit: '30123456789' */ },
 		// ],
 
-		// Por defecto pesos a 1. Con moneda extranjera, la cotización del día la ponés vos:
+		// Por defecto pesos a 1. Con moneda extranjera, la cotización de ARCA para la fecha del
+		// comprobante la da GET /:id-empresa/arca/cotizacion/DOL?date=AAAAMMDD (ejemplo 11):
 		// currency: { id: 'DOL', quotation: 1150 },
 		// cancelsInSameForeignCurrency: 'S',   // 'S' o 'N', sólo con moneda extranjera
 

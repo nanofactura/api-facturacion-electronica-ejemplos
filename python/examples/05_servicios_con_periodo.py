@@ -10,14 +10,15 @@ Es el caso típico de un abono mensual o de una consultoría facturada por perí
 """
 
 import calendar
-from datetime import date, timedelta
+from datetime import timedelta
 
-from _bootstrap import hoy, punto_de_venta
+from _bootstrap import fecha_de_hoy, hoy, punto_de_venta
 
 from nanofactura import NanoFactura
 from nanofactura.constants import (
     Concepto,
     CondicionIva,
+    CondicionVenta,
     Provincia,
     TipoComprobante,
     TipoDocumento,
@@ -26,7 +27,7 @@ from nanofactura.constants import (
 nanofactura = NanoFactura()
 
 # Todo el mes en curso, con vencimiento a diez días del cierre.
-hoy_fecha = date.today()
+hoy_fecha = fecha_de_hoy()
 ultimo_dia = calendar.monthrange(hoy_fecha.year, hoy_fecha.month)[1]
 
 desde = hoy_fecha.replace(day=1)
@@ -44,7 +45,7 @@ comprobante = nanofactura.emitir_comprobante(
         "serviceExpiration": vencimiento.strftime("%Y%m%d"),  # FchVtoPago
         "customer": {
             "docType": TipoDocumento.CUIT,
-            "docNumber": "30123456789",
+            "docNumber": "30703088534",
             "name": "ESTUDIO CONTABLE NORTE S.R.L.",
             "address": "Av. Colón 780, Córdoba",
             "stateId": Provincia.CORDOBA,
@@ -70,6 +71,10 @@ comprobante = nanofactura.emitir_comprobante(
         #     }
         # ],
         "externalReference": f"ABONO-{desde:%Y%m}",
+        # Condición de venta: se imprime en el comprobante. Hasta 3, sin repetir; con OTRA,
+        # `otherSaleCondition` es el texto que va en su lugar (máx. 40).
+        "saleConditions": [CondicionVenta.TRANSFERENCIA_BANCARIA],
+        # "saleConditions": [CondicionVenta.CONTADO, CondicionVenta.OTRA], "otherSaleCondition": "Mercado Pago",
     }
 )
 

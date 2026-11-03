@@ -14,6 +14,7 @@ from nanofactura import NanoFactura
 from nanofactura.constants import (
     Concepto,
     CondicionIva,
+    CondicionVenta,
     Provincia,
     TipoComprobante,
     TipoDocumento,
@@ -70,6 +71,10 @@ comprobante = nanofactura.emitir_comprobante(
         # sin llevar una tabla de equivalencias.
         "externalReference": "PEDIDO-2026-00042",
         "legend": "¡Gracias por su compra!",
+        # Condición de venta: se imprime en el comprobante. Hasta 3, sin repetir; con OTRA,
+        # `otherSaleCondition` es el texto que va en su lugar (máx. 40).
+        "saleConditions": [CondicionVenta.CONTADO],
+        # "saleConditions": [CondicionVenta.CONTADO, CondicionVenta.OTRA], "otherSaleCondition": "Mercado Pago",
         # ── Todo lo demás que acepta la API ──────────────────────────────────
         #
         # Ninguno hace falta para emitir. Los que usan constantes que este ejemplo todavía no
@@ -85,7 +90,8 @@ comprobante = nanofactura.emitir_comprobante(
         # siempre a 2, que es lo que exige ARCA:
         # "settings": {"quantityPrecision": 4, "pricePrecision": 4},
         #
-        # Por defecto pesos a 1. Con moneda extranjera, la cotización del día la ponés vos:
+        # Por defecto pesos a 1. Con moneda extranjera, la cotización de ARCA para la fecha del
+        # comprobante la da consultar_cotizacion() (ejemplo 11):
         # "currency": {"id": Moneda.DOLAR, "quotation": 1150},
         # "cancelsInSameForeignCurrency": "S",      # "S" o "N", sólo con moneda extranjera
         #

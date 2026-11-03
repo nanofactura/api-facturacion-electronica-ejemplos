@@ -16,13 +16,13 @@ php/           PHP 8.1+, sin dependencias (cURL)
 python/        Python 3.9+, con requests
 ```
 
-Los tres traen lo mismo, con la misma estructura y los mismos once ejemplos numerados:
+Los tres traen lo mismo, con la misma estructura y los mismos doce ejemplos numerados:
 
 | | |
 | :--- | :--- |
 | **Cliente** | Autenticación, envelope `{ ok, result }`, errores tipados, idempotencia y reintentos |
 | **Constantes** | Todas las tablas de códigos de ARCA, para escribir `CONDICION_IVA.MONOTRIBUTO` en vez de `6` |
-| **11 ejemplos** | De la API cruda a la emisión en lote |
+| **12 ejemplos** | De la API cruda a la emisión en lote |
 
 Elegí el lenguaje que uses y leé su README.
 
@@ -93,7 +93,7 @@ El prefijo de la API key es lo único que decide contra qué ARCA se opera:
 
 **Pasar a producción es cambiar el valor de `NANOFACTURA_API_KEY`.** El código no cambia: no hay ningún parámetro de entorno en el pedido.
 
-## Los once ejemplos
+## Los doce ejemplos
 
 Numerados en orden de dificultad, iguales en los tres lenguajes:
 
@@ -110,6 +110,7 @@ Numerados en orden de dificultad, iguales en los tres lenguajes:
 | `08` | Descargar el PDF | A demanda, con espera si todavía se está generando |
 | `09` | Listar comprobantes | Uno por id, filtros, orden y paginado |
 | `10` | Emisión en lote | Secuencial por punto de venta, con reintentos |
+| `11` | Factura C en moneda extranjera | La cotización de ARCA para la fecha del comprobante |
 
 ## Constantes en vez de números
 
@@ -127,7 +128,7 @@ taxType:     ALICUOTA_IVA.VEINTIUNO       // 5   (ítem)
 stateId:     PROVINCIAS.SANTA_FE          // 12
 ```
 
-Están las ocho tablas: tipos de comprobante, alícuotas de IVA, condiciones de IVA, tipos de documento, unidades de medida, monedas, tributos y provincias.
+Están las tablas de ARCA —tipos de comprobante, alícuotas de IVA, condiciones de IVA, tipos de documento, unidades de medida, monedas, tributos y provincias— y las condiciones de venta que se imprimen en el comprobante.
 
 ## El precio del ítem incluye el IVA
 

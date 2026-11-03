@@ -23,6 +23,7 @@ import {
 	CONDICION_IVA,
 	PROVINCIAS,
 } from '../src/constants/index.js'
+import { hoy } from './_utils.js'
 
 const nanofactura = new NanoFactura()
 const posNumber = Number(process.env.NANOFACTURA_POS_NUMBER ?? 1)
@@ -102,7 +103,3 @@ if (ultimo?.quota) {
 //       for (const venta of grupo) await emitir(venta)   // secuencial dentro del grupo
 //     })
 //   )
-
-function hoy() {
-	return new Date().toISOString().slice(0, 10).replaceAll('-', '')
-}

@@ -32,16 +32,20 @@ try {
     $contribuyente = $nanofactura->consultarPadron($documento);
 } catch (ApiException $e) {
     if ($e->status === 404) {
-        fwrite(STDERR, "⚠️ ARCA no tiene ningún contribuyente con el documento {$documento}.
-");
+        fwrite(STDERR, "⚠️ ARCA no tiene ningún contribuyente con el documento {$documento}.\n");
         exit(1);
     }
-    // ARCA puede negarse a informar una clave concreta por el estado de ESE contribuyente —cancelada,
-    // inactiva, con actividades fuera del nomenclador vigente—. No es un problema de configuración ni
-    // cede reintentando: es lo que ARCA sabe de ese CUIT.
-    if ($e->code === 'ARCA_ERROR') {
-        fwrite(STDERR, "⚠️ ARCA no informa datos de {$documento}: {$e->getMessage()}
-");
+    // ARCA respondió sobre esa clave y no da sus datos: no es un problema de configuración ni cede
+    // reintentando. `details.reason` distingue el caso sin constancia; el texto es de ARCA y cambia.
+    if ($e->errorCode === 'ARCA_ERROR') {
+        if (is_array($e->details) && ($e->details['reason'] ?? null) === 'CONSTANCIA_WITHHELD') {
+            fwrite(STDERR, "⚠️ ARCA no da la constancia de {$documento}: {$e->getMessage()}\n");
+            fwrite(STDERR, "   Cargá a mano el nombre, el domicilio y la condición frente al IVA, como los informe el cliente.\n");
+        } else {
+            // El motivo lo dice ARCA. Si la clave está inactiva o cancelada, confirmá el número con
+            // el cliente.
+            fwrite(STDERR, "⚠️ ARCA no informa datos de {$documento}: {$e->getMessage()}\n");
+        }
         exit(1);
     }
     throw $e;
@@ -51,12 +55,16 @@ try {
 // y `cache.stale` si ese dato estaba vencido y se usó igual porque ARCA no respondió.
 $cache = $contribuyente['cache'] ?? [];
 $origen = ($cache['hit'] ?? false) ? (($cache['stale'] ?? false) ? ' · dato guardado (vencido)' : ' · dato guardado') : '';
-echo "Padrón de {$documento}{$origen}
-";
+echo "Padrón de {$documento}{$origen}\n";
 echo "   Nombre:    {$contribuyente['name']}\n";
 echo '   Domicilio: ' . (($contribuyente['address'] ?? '') ?: '(sin domicilio cargado)') . "\n";
-echo '   Provincia: ' . ($contribuyente['stateId'] ?? 'no informada') . "\n";
-echo "   Condición: {$contribuyente['taxConditionName']} ({$contribuyente['taxCondition']})\n";
+echo '   Provincia: ' . ($contribuyente['stateName'] ?? 'no informada') . "\n";
+echo '   Condición: ' . ($contribuyente['taxConditionName'] ?? 'no informada')
+    . ' (' . ($contribuyente['taxCondition'] ?? '—') . ")\n";
+// Sin constancia ARCA da el nombre y el domicilio, pero no la condición: la informa el cliente.
+if (!empty($contribuyente['warning'])) {
+    echo "   ⚠️ {$contribuyente['warning']}\n";
+}
 echo "   Documento: tipo {$contribuyente['docType']} · {$contribuyente['docNumber']}\n";
 
 // Los campos del padrón se corresponden uno a uno con los de `customer`. `taxCondition` se usa tal
@@ -66,10 +74,17 @@ $customer = [
     // El padrón devuelve el documento como número y la emisión lo espera como string: convertilo.
     'docNumber' => (string) $contribuyente['docNumber'],
     'name' => $contribuyente['name'],
-    'address' => $contribuyente['address'] ?? null,
+    'address' => $contribuyente['address'] ?? null, // sin la provincia: va aparte, en stateId
     'stateId' => $contribuyente['stateId'] ?? null, // puede venir null: es un valor válido
-    'taxType' => $contribuyente['taxCondition'],
+    'taxType' => $contribuyente['taxCondition'] ?? null, // null si ARCA no da la constancia
 ];
+
+if ($customer['taxType'] === null) {
+    // Sin constancia no hay condición frente al IVA, y sin ella no se puede emitir ni saber qué
+    // letra corresponde. La informa el cliente, como en Comprobantes en línea.
+    echo "\nFalta `taxType`: pedile al cliente su condición frente al IVA antes de emitir.\n";
+    exit(0);
+}
 
 echo "\nArray `customer` listo para emitir:\n";
 echo json_encode($customer, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n";

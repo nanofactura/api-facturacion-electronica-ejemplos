@@ -162,7 +162,8 @@ export class NanoFactura {
 	 * Consulta un contribuyente en el padrón de ARCA por CUIT o CUIL.
 	 *
 	 * Devuelve los datos ya mapeados a los códigos de la emisión: `taxCondition` se puede usar tal
-	 * cual como `customer.taxType`. `source` dice qué padrón contestó —'constancia' o 'a13'—, y con
+	 * cual como `customer.taxType`. Viene `null`, con el motivo en `warning`, si ARCA no da la
+	 * constancia: ahí la condición frente al IVA la informa el cliente. `source` dice qué padrón contestó —'constancia' o 'a13'—, y con
 	 * `{ service }` elegís uno en vez del que corresponde al tipo de clave. Cada padrón se delega
 	 * por separado en ARCA.
 	 *
@@ -172,6 +173,22 @@ export class NanoFactura {
 	 */
 	async consultarPadron(documento, { service } = {}) {
 		return this.#request('GET', `/arca/padron/${documento}`, { query: { service } })
+	}
+
+	/**
+	 * La cotización que ARCA toma de referencia para un comprobante en esa moneda, a la fecha del
+	 * comprobante (YYYYMMDD; sin ella, hoy).
+	 *
+	 * `rate` es lo que va en `currency.quotation`. Muy lejos de ésa ARCA rechaza el comprobante
+	 * (10119), y con `cancelsInSameForeignCurrency: 'S'` tiene que ser exactamente ésa (10038).
+	 *
+	 * @param {string} moneda  Código de ARCA: `MONEDA.DOLAR`.
+	 * @param {object} [options]
+	 * @param {string} [options.fecha]  La del comprobante, YYYYMMDD.
+	 * @see https://asistentefacturaelectronica.com/ayuda/api/consultas-arca#cotización-de-una-moneda
+	 */
+	async consultarCotizacion(moneda, { fecha } = {}) {
+		return this.#request('GET', `/arca/cotizacion/${moneda}`, { query: { date: fecha } })
 	}
 
 	/** Diagnóstico: servidores de ARCA, certificado y acceso a los padrones. */

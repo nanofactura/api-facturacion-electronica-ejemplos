@@ -24,11 +24,16 @@ const contribuyente = await nanofactura.consultarPadron(documento).catch((error)
 		console.error(`⚠️ ARCA no tiene ningún contribuyente con el documento ${documento}.`)
 		return null
 	}
-	// ARCA puede negarse a informar una clave concreta por el estado de ESE contribuyente —cancelada,
-	// inactiva, con actividades fuera del nomenclador vigente—. No es un problema de configuración ni
-	// cede reintentando: es lo que ARCA sabe de ese CUIT.
+	// ARCA respondió sobre esa clave y no da sus datos: no es un problema de configuración ni cede
+	// reintentando. `details.reason` distingue el caso sin constancia; el texto es de ARCA y cambia.
 	if (error.code === 'ARCA_ERROR') {
-		console.error(`⚠️ ARCA no informa datos de ${documento}: ${error.message}`)
+		if (error.details?.reason === 'CONSTANCIA_WITHHELD') {
+			console.error(`⚠️ ARCA no da la constancia de ${documento}: ${error.message}`)
+			console.error('   Cargá a mano el nombre, el domicilio y la condición frente al IVA, como los informe el cliente.')
+		} else {
+			// El motivo lo dice ARCA. Si la clave está inactiva o cancelada, confirmá el número con el cliente.
+			console.error(`⚠️ ARCA no informa datos de ${documento}: ${error.message}`)
+		}
 		return null
 	}
 	throw error
@@ -45,8 +50,10 @@ if (!contribuyente) {
 	console.log(`Padrón de ${documento}${hit ? (stale ? ' · dato guardado (vencido)' : ' · dato guardado') : ''}`)
 	console.log(`   Nombre:    ${contribuyente.name}`)
 	console.log(`   Domicilio: ${contribuyente.address || '(sin domicilio cargado)'}`)
-	console.log(`   Provincia: ${contribuyente.stateId ?? 'no informada'}`)
-	console.log(`   Condición: ${contribuyente.taxConditionName} (${contribuyente.taxCondition})`)
+	console.log(`   Provincia: ${contribuyente.stateName ?? 'no informada'}`)
+	console.log(`   Condición: ${contribuyente.taxConditionName ?? 'no informada'} (${contribuyente.taxCondition ?? '—'})`)
+	// Sin constancia ARCA da el nombre y el domicilio, pero no la condición: la informa el cliente.
+	if (contribuyente.warning) console.log(`   ⚠️ ${contribuyente.warning}`)
 	console.log(`   Documento: tipo ${contribuyente.docType} · ${contribuyente.docNumber}`)
 
 	// Los campos del padrón se corresponden uno a uno con los de `customer`. `taxCondition` se usa
@@ -56,24 +63,30 @@ if (!contribuyente) {
 		// El padrón devuelve el documento como número y la emisión lo espera como string: convertilo.
 		docNumber: String(contribuyente.docNumber),
 		name: contribuyente.name,
-		address: contribuyente.address,
+		address: contribuyente.address, // sin la provincia: va aparte, en stateId
 		stateId: contribuyente.stateId, // puede venir null: es un valor válido
-		taxType: contribuyente.taxCondition,
+		taxType: contribuyente.taxCondition, // null si ARCA no da la constancia
 	}
 
-	console.log('\nObjeto `customer` listo para emitir:')
-	console.log(JSON.stringify(customer, null, 2))
+	if (customer.taxType === null) {
+		// Sin constancia no hay condición frente al IVA, y sin ella no se puede emitir ni saber qué
+		// letra corresponde. La informa el cliente, como en Comprobantes en línea.
+		console.log('\nFalta `taxType`: pedile al cliente su condición frente al IVA antes de emitir.')
+	} else {
+		console.log('\nObjeto `customer` listo para emitir:')
+		console.log(JSON.stringify(customer, null, 2))
 
-	// Siendo responsable inscripto, la condición del receptor decide la letra del comprobante.
-	//
-	// Ojo con el monotributista: le corresponde Factura A, no B. Durante años fue al revés, y es el
-	// error más frecuente al integrar.
-	const RECIBEN_FACTURA_A = [CONDICION_IVA.RESPONSABLE_INSCRIPTO, CONDICION_IVA.MONOTRIBUTO]
+		// Siendo responsable inscripto, la condición del receptor decide la letra del comprobante.
+		//
+		// Ojo con el monotributista: le corresponde Factura A, no B. Durante años fue al revés, y es
+		// el error más frecuente al integrar.
+		const RECIBEN_FACTURA_A = [CONDICION_IVA.RESPONSABLE_INSCRIPTO, CONDICION_IVA.MONOTRIBUTO]
 
-	const tipoSugerido = RECIBEN_FACTURA_A.includes(customer.taxType)
-		? TIPO_COMPROBANTE.FACTURA_A
-		: TIPO_COMPROBANTE.FACTURA_B
+		const tipoSugerido = RECIBEN_FACTURA_A.includes(customer.taxType)
+			? TIPO_COMPROBANTE.FACTURA_A
+			: TIPO_COMPROBANTE.FACTURA_B
 
-	console.log(`\nSi sos responsable inscripto, a este cliente le corresponde voucherType ${tipoSugerido}.`)
-	console.log('Si sos monotributista o exento, siempre Factura C (11).')
+		console.log(`\nSi sos responsable inscripto, a este cliente le corresponde voucherType ${tipoSugerido}.`)
+		console.log('Si sos monotributista o exento, siempre Factura C (11).')
+	}
 }

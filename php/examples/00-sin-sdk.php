@@ -37,6 +37,9 @@ $idEmpresa = getenv('NANOFACTURA_ID_EMPRESA');
 $baseUrl = getenv('NANOFACTURA_BASE_URL') ?: 'https://nanofactura.com/api';
 $posNumber = (int) (getenv('NANOFACTURA_POS_NUMBER') ?: 1);
 
+// ARCA valida las fechas contra el día argentino, y el de PHP depende de la zona del php.ini.
+date_default_timezone_set('America/Argentina/Buenos_Aires');
+
 if (!$apiKey || !$idEmpresa) {
     fwrite(STDERR, "Faltan NANOFACTURA_API_KEY y/o NANOFACTURA_ID_EMPRESA. Copiá .env.example a .env y completalo.\n");
     exit(1);
@@ -93,6 +96,8 @@ $comprobante = [
     // 'legend' => '¡Gracias por su compra!',      // leyenda impresa. Máx. 200
     // 'comments' => 'Retira por sucursal Centro', // nota interna: se guarda, NO se imprime. Máx. 512
     // 'additionalData' => ['vendedor' => 'ML-22', 'canal' => 'web'], // objeto libre que viaja con el comprobante
+    // 'saleConditions' => ['CONTADO', 'OTRA'],   // condición de venta impresa: hasta 3 claves, sin repetir
+    // 'otherSaleCondition' => 'Mercado Pago',    // sólo con 'OTRA': se imprime en su lugar. Máx. 40
 
     // Con concept 2 o 3, las tres fechas del período son OBLIGATORIAS:
     // 'serviceFrom' => '20260801',
@@ -104,7 +109,8 @@ $comprobante = [
     //     ['voucherType' => 11, 'posNumber' => 1, 'voucherNumber' => 45], // 'cuit' sólo si es de otro emisor
     // ],
 
-    // Por defecto pesos a 1. Con moneda extranjera, la cotización del día la ponés vos:
+    // Por defecto pesos a 1. Con moneda extranjera, la cotización de ARCA para la fecha del
+    // comprobante la da GET /:id-empresa/arca/cotizacion/DOL?date=AAAAMMDD (ejemplo 11):
     // 'currency' => ['id' => 'DOL', 'quotation' => 1150],
     // 'cancelsInSameForeignCurrency' => 'S',   // 'S' o 'N', sólo con moneda extranjera
 

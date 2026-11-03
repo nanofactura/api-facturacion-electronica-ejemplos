@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import os
 import sys
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 # El paquete `nanofactura` está un nivel arriba de examples/.
@@ -30,9 +30,19 @@ except ImportError:  # pragma: no cover
     print("  pip install -r requirements.txt\n")
 
 
+# ARCA valida las fechas contra el día argentino, y el de `date.today()` es el del servidor.
+# Argentina no tiene horario de verano, así que alcanza con el desfasaje fijo.
+ARGENTINA = timezone(timedelta(hours=-3))
+
+
+def fecha_de_hoy() -> date:
+    """La fecha de hoy en Argentina."""
+    return datetime.now(ARGENTINA).date()
+
+
 def hoy() -> str:
-    """Fecha de hoy en el formato YYYYMMDD que espera ARCA."""
-    return date.today().strftime("%Y%m%d")
+    """Fecha de hoy en Argentina, en el formato YYYYMMDD que espera ARCA."""
+    return fecha_de_hoy().strftime("%Y%m%d")
 
 
 def punto_de_venta() -> int:

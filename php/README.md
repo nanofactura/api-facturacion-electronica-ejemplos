@@ -41,6 +41,7 @@ php examples/07-consultar-padron.php 30703088534
 php examples/08-descargar-pdf.php 1485
 php examples/09-listar-comprobantes.php
 php examples/10-emision-en-lote.php
+php examples/11-moneda-extranjera.php
 ```
 
 ## Uso en tu proyecto
@@ -100,6 +101,7 @@ $nanofactura->esperarPdf($invoiceId);                       // igual, esperando 
 $nanofactura->agregarDestinatario($invoiceId, ['email' => …]); // programa el envío del PDF
 $nanofactura->regenerarPdf($invoiceId);                     // reparación: hasta 3 veces, dentro de 90 días
 $nanofactura->consultarPadron('30703088534');               // datos del contribuyente en ARCA
+$nanofactura->consultarCotizacion(Moneda::DOLAR);           // la cotización de ARCA, para currency.quotation
 $nanofactura->listarPuntosDeVenta();                        // los configurados
 $nanofactura->listarPuntosDeVentaArca();                    // los habilitados en ARCA
 $nanofactura->estadoArca();                                 // diagnóstico de conexión
@@ -154,6 +156,7 @@ Unidad::KILOGRAMOS                  // 1
 Moneda::DOLAR                       // 'DOL'
 Tributo::PERCEPCION_IIBB            // 7
 Concepto::SERVICIOS                 // 2
+CondicionVenta::CONTADO             // 'CONTADO'
 ```
 
 > **Usalas siempre.** `taxType: 5` en un ítem es 21% de IVA; `taxType: 5` en el cliente es Consumidor Final. Son campos distintos con códigos que se solapan, y es el error más común al integrar.

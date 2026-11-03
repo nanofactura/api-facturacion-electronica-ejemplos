@@ -14,9 +14,11 @@ import {
 	CONCEPTO,
 	TIPO_DOCUMENTO,
 	CONDICION_IVA,
+	CONDICION_VENTA,
 	UNIDAD,
 	PROVINCIAS,
 } from '../src/constants/index.js'
+import { hoy, formatearNumero } from './_utils.js'
 
 const nanofactura = new NanoFactura()
 
@@ -72,6 +74,11 @@ const comprobante = await nanofactura.emitirComprobante({
 	externalReference: 'PEDIDO-2026-00042',
 	legend: '¡Gracias por su compra!',
 
+	// Condición de venta: se imprime en el comprobante. Hasta 3, sin repetir; con OTRA,
+	// `otherSaleCondition` es el texto que va en su lugar (máx. 40).
+	saleConditions: [CONDICION_VENTA.CONTADO],
+	// saleConditions: [CONDICION_VENTA.CONTADO, CONDICION_VENTA.OTRA], otherSaleCondition: 'Mercado Pago',
+
 	// ── Todo lo demás que acepta la API ──────────────────────────────────────
 	//
 	// Ninguno hace falta para emitir. Los que usan constantes que este ejemplo todavía no importa
@@ -87,7 +94,8 @@ const comprobante = await nanofactura.emitirComprobante({
 	// siempre a 2, que es lo que exige ARCA:
 	// settings: { quantityPrecision: 4, pricePrecision: 4 },
 	//
-	// Por defecto pesos a 1. Con moneda extranjera, la cotización del día la ponés vos:
+	// Por defecto pesos a 1. Con moneda extranjera, la cotización de ARCA para la fecha del
+	// comprobante la da consultarCotizacion() (ejemplo 11):
 	// currency: { id: MONEDA.DOLAR, quotation: 1150 },
 	// cancelsInSameForeignCurrency: 'S',      // 'S' o 'N', sólo con moneda extranjera
 	//
@@ -123,12 +131,3 @@ if (comprobante.arcaObservations) {
 
 console.log('\nGuardá contra tu operación: id, cae, voucherNumber, posNumber y voucherType.')
 console.log('El PDF se genera solo, en segundo plano: pedilo cuando alguien lo necesite.')
-
-function hoy() {
-	return new Date().toISOString().slice(0, 10).replaceAll('-', '')
-}
-
-function formatearNumero(numero) {
-	const pos = String(process.env.NANOFACTURA_POS_NUMBER ?? 1).padStart(4, '0')
-	return `${pos}-${String(numero).padStart(8, '0')}`
-}

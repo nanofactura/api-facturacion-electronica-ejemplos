@@ -187,11 +187,26 @@ class NanoFactura:
     def consultar_padron(self, documento: str, service: str | None = None) -> dict:
         """Consulta un contribuyente en el padrón de ARCA por CUIT o CUIL.
 
-        ``taxCondition`` se puede usar tal cual como ``customer.taxType``. ``source`` dice qué
+        ``taxCondition`` se puede usar tal cual como ``customer.taxType``. Viene ``None``, con el
+        motivo en ``warning``, si ARCA no da la constancia: ahí la condición frente al IVA la
+        informa el cliente. ``source`` dice qué
         padrón contestó —``'constancia'`` o ``'a13'``—, y ``service`` elige uno en vez del que
         corresponde al tipo de clave. Cada padrón se delega por separado en ARCA.
         """
         return self._request("GET", f"/arca/padron/{documento}", query={"service": service})
+
+    def consultar_cotizacion(self, moneda: str, fecha: str | None = None) -> dict:
+        """La cotización que ARCA toma de referencia para un comprobante en esa moneda.
+
+        ``fecha`` es la del comprobante (``YYYYMMDD``); sin ella, hoy.
+
+        ``rate`` es lo que va en ``currency.quotation``. Muy lejos de ésa ARCA rechaza el
+        comprobante (10119), y con ``cancelsInSameForeignCurrency: "S"`` tiene que ser
+        exactamente ésa (10038).
+
+        https://asistentefacturaelectronica.com/ayuda/api/consultas-arca#cotización-de-una-moneda
+        """
+        return self._request("GET", f"/arca/cotizacion/{moneda}", query={"date": fecha})
 
     def estado_arca(self) -> dict:
         """Diagnóstico: servidores de ARCA, certificado y acceso a los padrones."""

@@ -211,7 +211,8 @@ final class Client
     /**
      * Consulta un contribuyente en el padrón de ARCA por CUIT o CUIL.
      *
-     * `taxCondition` se puede usar tal cual como `customer.taxType`. `source` dice qué padrón
+     * `taxCondition` se puede usar tal cual como `customer.taxType`. Viene `null`, con el motivo en
+     * `warning`, si ARCA no da la constancia: ahí la condición frente al IVA la informa el cliente. `source` dice qué padrón
      * contestó —'constancia' o 'a13'—, y `$service` elige uno en vez del que corresponde al tipo de
      * clave. Cada padrón se delega por separado en ARCA.
      */
@@ -221,6 +222,26 @@ final class Client
             'GET',
             "/arca/padron/{$documento}",
             query: $service !== null ? ['service' => $service] : []
+        );
+    }
+
+    /**
+     * La cotización que ARCA toma de referencia para un comprobante en esa moneda, a la fecha del
+     * comprobante (YYYYMMDD; sin ella, hoy).
+     *
+     * `rate` es lo que va en `currency.quotation`. Muy lejos de ésa ARCA rechaza el comprobante
+     * (10119), y con `cancelsInSameForeignCurrency: 'S'` tiene que ser exactamente ésa (10038).
+     *
+     * @param string $moneda Código de ARCA: `Moneda::DOLAR`.
+     * @param string|null $fecha La del comprobante, YYYYMMDD.
+     * @see https://asistentefacturaelectronica.com/ayuda/api/consultas-arca#cotización-de-una-moneda
+     */
+    public function consultarCotizacion(string $moneda, ?string $fecha = null): array
+    {
+        return $this->request(
+            'GET',
+            "/arca/cotizacion/{$moneda}",
+            query: $fecha !== null ? ['date' => $fecha] : []
         );
     }
 

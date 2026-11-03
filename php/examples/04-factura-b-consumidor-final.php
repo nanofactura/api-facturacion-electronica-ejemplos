@@ -23,6 +23,7 @@ use NanoFactura\Client;
 use NanoFactura\Constants\AlicuotaIva;
 use NanoFactura\Constants\Concepto;
 use NanoFactura\Constants\CondicionIva;
+use NanoFactura\Constants\CondicionVenta;
 use NanoFactura\Constants\Provincia;
 use NanoFactura\Constants\TipoComprobante;
 use NanoFactura\Constants\TipoDocumento;
@@ -90,6 +91,11 @@ $venta = [
 
     'externalReference' => 'TICKET-88213',
 
+    // Condición de venta: se imprime en el comprobante. Hasta 3, sin repetir; con OTRA,
+    // `otherSaleCondition` es el texto que va en su lugar (máx. 40).
+    'saleConditions' => [CondicionVenta::CONTADO, CondicionVenta::TARJETA_DEBITO],
+    // 'saleConditions' => [CondicionVenta::CONTADO, CondicionVenta::OTRA], 'otherSaleCondition' => 'Mercado Pago',
+
     // ── Todo lo demás que acepta la API ──────────────────────────────────────
     //
     // Ninguno hace falta para emitir. Los que usan constantes que este ejemplo todavía no importa
@@ -106,7 +112,8 @@ $venta = [
     // siempre a 2, que es lo que exige ARCA:
     // 'settings' => ['quantityPrecision' => 4, 'pricePrecision' => 4],
 
-    // Por defecto pesos a 1. Con moneda extranjera, la cotización del día la ponés vos:
+    // Por defecto pesos a 1. Con moneda extranjera, la cotización de ARCA para la fecha del
+    // comprobante la da consultarCotizacion() (ejemplo 11):
     // 'currency' => ['id' => Moneda::DOLAR, 'quotation' => 1150],
     // 'cancelsInSameForeignCurrency' => 'S',     // 'S' o 'N', sólo con moneda extranjera
 

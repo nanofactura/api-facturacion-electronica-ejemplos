@@ -50,7 +50,10 @@ if (file_exists($env)) {
     }
 }
 
-/** Fecha de hoy en el formato YYYYMMDD que espera ARCA. */
+// ARCA valida las fechas contra el día argentino, y el de PHP depende de la zona del php.ini.
+date_default_timezone_set('America/Argentina/Buenos_Aires');
+
+/** Fecha de hoy en Argentina, en el formato YYYYMMDD que espera ARCA. */
 function hoy(): string
 {
     return date('Ymd');

@@ -18,7 +18,8 @@
     "padron": "node --env-file=../.env examples/07-consultar-padron.js",
     "pdf": "node --env-file=../.env examples/08-descargar-pdf.js",
     "listar": "node --env-file=../.env examples/09-listar-comprobantes.js",
-    "lote": "node --env-file=../.env examples/10-emision-en-lote.js"
+    "lote": "node --env-file=../.env examples/10-emision-en-lote.js",
+    "moneda": "node --env-file=../.env examples/11-moneda-extranjera.js"
   },
   "keywords": [
     "facturacion-electronica",

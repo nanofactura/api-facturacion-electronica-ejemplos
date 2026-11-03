@@ -37,6 +37,7 @@ python examples/07_consultar_padron.py 30703088534
 python examples/08_descargar_pdf.py 1485
 python examples/09_listar_comprobantes.py
 python examples/10_emision_en_lote.py
+python examples/11_moneda_extranjera.py
 ```
 
 ## Uso en tu proyecto
@@ -95,6 +96,7 @@ nanofactura.esperar_pdf(invoice_id)                       # igual, esperando a q
 nanofactura.agregar_destinatario(invoice_id, {"email": …}) # programa el envío del PDF
 nanofactura.regenerar_pdf(invoice_id)                     # reparación: hasta 3 veces, dentro de 90 días
 nanofactura.consultar_padron("30703088534")               # datos del contribuyente en ARCA
+nanofactura.consultar_cotizacion(Moneda.DOLAR)            # la cotización de ARCA, para currency.quotation
 nanofactura.listar_puntos_de_venta()                      # los configurados
 nanofactura.listar_puntos_de_venta_arca()                 # los habilitados en ARCA
 nanofactura.estado_arca()                                 # diagnóstico de conexión
@@ -135,7 +137,7 @@ La clave de idempotencia se genera una vez por llamada y se conserva a través d
 
 ## Constantes
 
-Son `IntEnum`, así que `json.dumps` las serializa como el entero que ARCA espera — no hace falta `.value`:
+Son `IntEnum` —`str` + `Enum` las monedas y las condiciones de venta—, así que `json.dumps` las serializa como el valor que espera la API — no hace falta `.value`:
 
 ```python
 TipoComprobante.FACTURA_C          # 11
@@ -147,6 +149,7 @@ Unidad.KILOGRAMOS                  # 1
 Moneda.DOLAR                       # 'DOL'
 Tributo.PERCEPCION_IIBB            # 7
 Concepto.SERVICIOS                 # 2
+CondicionVenta.CONTADO             # 'CONTADO'
 
 PROVINCIA_NO_INFORMADA             # None — cuando no sabés de dónde es el cliente
 ```

@@ -30,11 +30,21 @@ except NanoFacturaError as error:
     if error.status == 404:
         print(f"⚠️ ARCA no tiene ningún contribuyente con el documento {documento}.", file=sys.stderr)
         sys.exit(1)
-    # ARCA puede negarse a informar una clave concreta por el estado de ESE contribuyente —cancelada,
-    # inactiva, con actividades fuera del nomenclador vigente—. No es un problema de configuración ni
-    # cede reintentando: es lo que ARCA sabe de ese CUIT.
+    # ARCA respondió sobre esa clave y no da sus datos: no es un problema de configuración ni cede
+    # reintentando. `details.reason` distingue el caso sin constancia; el texto es de ARCA y cambia.
     if error.code == "ARCA_ERROR":
-        print(f"⚠️ ARCA no informa datos de {documento}: {error.message}", file=sys.stderr)
+        motivo = error.details.get("reason") if isinstance(error.details, dict) else None
+        if motivo == "CONSTANCIA_WITHHELD":
+            print(f"⚠️ ARCA no da la constancia de {documento}: {error.message}", file=sys.stderr)
+            print(
+                "   Cargá a mano el nombre, el domicilio y la condición frente al IVA,"
+                " como los informe el cliente.",
+                file=sys.stderr,
+            )
+        else:
+            # El motivo lo dice ARCA. Si la clave está inactiva o cancelada, confirmá el número con
+            # el cliente.
+            print(f"⚠️ ARCA no informa datos de {documento}: {error.message}", file=sys.stderr)
         sys.exit(1)
     raise
 
@@ -45,8 +55,15 @@ origen = (" · dato guardado (vencido)" if cache.get("stale") else " · dato gua
 print(f"Padrón de {documento}{origen}")
 print(f"   Nombre:    {contribuyente['name']}")
 print(f"   Domicilio: {contribuyente.get('address') or '(sin domicilio cargado)'}")
-print(f"   Provincia: {contribuyente.get('stateId') if contribuyente.get('stateId') is not None else 'no informada'}")
-print(f"   Condición: {contribuyente['taxConditionName']} ({contribuyente['taxCondition']})")
+print(f"   Provincia: {contribuyente.get('stateName') or 'no informada'}")
+condicion = contribuyente.get("taxCondition")
+print(
+    f"   Condición: {contribuyente.get('taxConditionName') or 'no informada'}"
+    f" ({condicion if condicion is not None else '—'})"
+)
+# Sin constancia ARCA da el nombre y el domicilio, pero no la condición: la informa el cliente.
+if contribuyente.get("warning"):
+    print(f"   ⚠️ {contribuyente['warning']}")
 print(f"   Documento: tipo {contribuyente['docType']} · {contribuyente['docNumber']}")
 
 # Los campos del padrón se corresponden uno a uno con los de `customer`. `taxCondition` se usa tal
@@ -56,10 +73,16 @@ customer = {
     # El padrón devuelve el documento como número y la emisión lo espera como string: convertilo.
     "docNumber": str(contribuyente["docNumber"]),
     "name": contribuyente["name"],
-    "address": contribuyente.get("address"),
+    "address": contribuyente.get("address"),  # sin la provincia: va aparte, en stateId
     "stateId": contribuyente.get("stateId"),  # puede venir None: es un valor válido
-    "taxType": contribuyente["taxCondition"],
+    "taxType": contribuyente.get("taxCondition"),  # None si ARCA no da la constancia
 }
+
+if customer["taxType"] is None:
+    # Sin constancia no hay condición frente al IVA, y sin ella no se puede emitir ni saber qué
+    # letra corresponde. La informa el cliente, como en Comprobantes en línea.
+    print("\nFalta `taxType`: pedile al cliente su condición frente al IVA antes de emitir.")
+    sys.exit(0)
 
 print("\nDict `customer` listo para emitir:")
 print(json.dumps(customer, indent=2, ensure_ascii=False))

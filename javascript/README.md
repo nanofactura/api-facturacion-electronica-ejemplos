@@ -35,6 +35,7 @@ npm run padron        # 07 · consultar el padrón
 npm run pdf           # 08 · descargar el PDF
 npm run listar        # 09 · listar comprobantes
 npm run lote          # 10 · emisión en lote
+npm run moneda        # 11 · factura en moneda extranjera
 ```
 
 O directamente, que es lo mismo:
@@ -100,6 +101,7 @@ await nanofactura.esperarPdf(invoiceId)                      // igual, esperando
 await nanofactura.agregarDestinatario(invoiceId, { email })  // programa el envío del PDF
 await nanofactura.regenerarPdf(invoiceId)                    // reparación: hasta 3 veces, dentro de 90 días
 await nanofactura.consultarPadron('30703088534')             // datos del contribuyente en ARCA
+await nanofactura.consultarCotizacion(MONEDA.DOLAR)          // la cotización de ARCA, para currency.quotation
 await nanofactura.listarPuntosDeVenta()                      // los configurados
 await nanofactura.listarPuntosDeVentaArca()                  // los habilitados en ARCA
 await nanofactura.estadoArca()                               // diagnóstico de conexión
@@ -152,6 +154,7 @@ UNIDAD.KILOGRAMOS                 // 1
 MONEDA.DOLAR                      // 'DOL'
 TRIBUTO.PERCEPCION_IIBB           // 7
 CONCEPTO.SERVICIOS                // 2
+CONDICION_VENTA.CONTADO           // 'CONTADO'
 ```
 
 > **Usalas siempre.** `taxType: 5` en un ítem es 21% de IVA; `taxType: 5` en el cliente es Consumidor Final. Son campos distintos con códigos que se solapan, y es el error más común al integrar.

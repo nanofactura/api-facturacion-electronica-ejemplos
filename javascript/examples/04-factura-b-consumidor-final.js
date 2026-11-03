@@ -17,9 +17,11 @@ import {
 	CONCEPTO,
 	TIPO_DOCUMENTO,
 	CONDICION_IVA,
+	CONDICION_VENTA,
 	ALICUOTA_IVA,
 	PROVINCIAS,
 } from '../src/constants/index.js'
+import { hoy } from './_utils.js'
 
 const nanofactura = new NanoFactura()
 
@@ -83,6 +85,11 @@ const venta = {
 
 	externalReference: 'TICKET-88213',
 
+	// Condición de venta: se imprime en el comprobante. Hasta 3, sin repetir; con OTRA,
+	// `otherSaleCondition` es el texto que va en su lugar (máx. 40).
+	saleConditions: [CONDICION_VENTA.CONTADO, CONDICION_VENTA.TARJETA_DEBITO],
+	// saleConditions: [CONDICION_VENTA.CONTADO, CONDICION_VENTA.OTRA], otherSaleCondition: 'Mercado Pago',
+
 	// ── Todo lo demás que acepta la API ──────────────────────────────────────
 	//
 	// Ninguno hace falta para emitir. Los que usan constantes que este ejemplo todavía no importa
@@ -99,7 +106,8 @@ const venta = {
 	// siempre a 2, que es lo que exige ARCA:
 	// settings: { quantityPrecision: 4, pricePrecision: 4 },
 	//
-	// Por defecto pesos a 1. Con moneda extranjera, la cotización del día la ponés vos:
+	// Por defecto pesos a 1. Con moneda extranjera, la cotización de ARCA para la fecha del
+	// comprobante la da consultarCotizacion() (ejemplo 11):
 	// currency: { id: MONEDA.DOLAR, quotation: 1150 },
 	// cancelsInSameForeignCurrency: 'S',      // 'S' o 'N', sólo con moneda extranjera
 	//
@@ -140,7 +148,3 @@ try {
 
 console.log('\nEn producción, la forma correcta es al revés: pedile el documento al cliente')
 console.log('siempre que puedas, y tratá el 10015 como "faltan datos", no como un error.')
-
-function hoy() {
-	return new Date().toISOString().slice(0, 10).replaceAll('-', '')
-}

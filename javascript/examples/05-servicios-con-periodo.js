@@ -15,6 +15,7 @@ import {
 	CONCEPTO,
 	TIPO_DOCUMENTO,
 	CONDICION_IVA,
+	CONDICION_VENTA,
 	PROVINCIAS,
 } from '../src/constants/index.js'
 
@@ -38,7 +39,7 @@ const comprobante = await nanofactura.emitirComprobante({
 
 	customer: {
 		docType: TIPO_DOCUMENTO.CUIT,
-		docNumber: '30123456789',
+		docNumber: '30703088534',
 		name: 'ESTUDIO CONTABLE NORTE S.R.L.',
 		address: 'Av. Colón 780, Córdoba',
 		stateId: PROVINCIAS.CORDOBA,
@@ -67,6 +68,11 @@ const comprobante = await nanofactura.emitirComprobante({
 	// ],
 
 	externalReference: `ABONO-${aaaammdd(desde).slice(0, 6)}`,
+
+	// Condición de venta: se imprime en el comprobante. Hasta 3, sin repetir; con OTRA,
+	// `otherSaleCondition` es el texto que va en su lugar (máx. 40).
+	saleConditions: [CONDICION_VENTA.TRANSFERENCIA_BANCARIA],
+	// saleConditions: [CONDICION_VENTA.CONTADO, CONDICION_VENTA.OTRA], otherSaleCondition: 'Mercado Pago',
 })
 
 console.log('✅ Factura de servicios emitida')
