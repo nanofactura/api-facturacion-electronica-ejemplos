@@ -17,7 +17,7 @@ namespace NanoFactura\Constants;
  * En Factura A y M tiene que ser CUIT. SIN_IDENTIFICAR (con docNumber '0') sólo se admite en B y C
  * por debajo del importe que fija ARCA — por encima, el rechazo llega con el código 10015.
  *
- * https://asistentefacturaelectronica.com/ayuda/api/tablas/tipos-de-documento
+ * https://nanofactura.com/ayuda/api/tablas/tipos-de-documento
  */
 final class TipoDocumento
 {

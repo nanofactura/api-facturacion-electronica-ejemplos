@@ -20,7 +20,7 @@ namespace NanoFactura\Constants;
  * Son constantes de clase y no un enum a propósito: se serializan a JSON como el entero que ARCA
  * espera, sin tener que acordarse de ->value en cada uso.
  *
- * https://asistentefacturaelectronica.com/ayuda/api/tipos-de-comprobante
+ * https://nanofactura.com/ayuda/api/tipos-de-comprobante
  */
 final class TipoComprobante
 {

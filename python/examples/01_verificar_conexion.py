@@ -27,7 +27,7 @@ print(f"   Puntos venta: {'sí' if estado['pos'] else 'NO'}")
 
 if not estado["certificates"] or not estado["pos"]:
     print("\n⚠️ Falta configuración para poder emitir.")
-    print("  https://asistentefacturaelectronica.com/ayuda/api/certificado-arca")
+    print("  https://nanofactura.com/ayuda/api/certificado-arca")
     sys.exit(1)
 
 if nanofactura.is_test_environment:

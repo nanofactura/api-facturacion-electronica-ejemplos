@@ -17,7 +17,7 @@ class TipoDocumento(IntEnum):
     admite en B y C por debajo del importe que fija ARCA — por encima, el rechazo llega con el
     código 10015.
 
-    https://asistentefacturaelectronica.com/ayuda/api/tablas/tipos-de-documento
+    https://nanofactura.com/ayuda/api/tablas/tipos-de-documento
     """
 
     CUIT = 80

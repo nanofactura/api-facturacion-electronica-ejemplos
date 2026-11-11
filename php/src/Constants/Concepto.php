@@ -10,7 +10,7 @@ namespace NanoFactura\Constants;
  * ⚠️ Con SERVICIOS o PRODUCTOS_Y_SERVICIOS son obligatorias LAS TRES fechas de servicio:
  * `serviceFrom`, `serviceTo` y `serviceExpiration`, todas en formato YYYYMMDD.
  *
- * https://asistentefacturaelectronica.com/ayuda/api/emitir-comprobante
+ * https://nanofactura.com/ayuda/api/emitir-comprobante
  */
 final class Concepto
 {

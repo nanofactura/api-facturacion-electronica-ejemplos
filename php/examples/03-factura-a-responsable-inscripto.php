@@ -94,7 +94,7 @@ $comprobante = $nanofactura->emitirComprobante([
     //
     // Ninguno hace falta para emitir. Los que usan constantes que este ejemplo todavía no importa
     // (Moneda, Tributo) piden agregarlas a los `use` de arriba.
-    // Referencia: https://asistentefacturaelectronica.com/ayuda/api/emitir-comprobante
+    // Referencia: https://nanofactura.com/ayuda/api/emitir-comprobante
     //
     // 'idempotency' => 'OC-2026-1188',           // tu clave única. Si no la mandás, el cliente genera un UUID
     // 'legend' => 'Gracias por su compra.',      // leyenda impresa en el comprobante. Máx. 200

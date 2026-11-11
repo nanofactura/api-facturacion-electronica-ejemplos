@@ -6,7 +6,7 @@
  *
  * En los comprobantes C el campo no va: no se discrimina IVA y todas las líneas van al neto.
  *
- * https://asistentefacturaelectronica.com/ayuda/api/tablas/alicuotas-iva
+ * https://nanofactura.com/ayuda/api/tablas/alicuotas-iva
  */
 export const ALICUOTA_IVA = Object.freeze({
 	NO_GRAVADO: 1, // suma al importe no gravado; no genera IVA

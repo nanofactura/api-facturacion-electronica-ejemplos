@@ -1,6 +1,6 @@
 """Cliente de la API de facturación electrónica de NanoFactura.
 
-Documentación: https://asistentefacturaelectronica.com/ayuda/api
+Documentación: https://nanofactura.com/ayuda/api
 """
 
 from __future__ import annotations
@@ -73,7 +73,7 @@ class NanoFactura:
         de ``result`` y no adentro, porque es de la empresa y no del comprobante. Puede ser
         ``None``.
 
-        https://asistentefacturaelectronica.com/ayuda/api/emitir-comprobante
+        https://nanofactura.com/ayuda/api/emitir-comprobante
         """
         cuerpo = {"idempotency": str(uuid.uuid4()), **payload}
         respuesta = self._request("POST", "/invoices", body=cuerpo, raw=True)
@@ -86,7 +86,7 @@ class NanoFactura:
             ``(comprobantes, total)``, donde ``total`` es cuántos matchean el filtro, no los de
             la página.
 
-        https://asistentefacturaelectronica.com/ayuda/api/consultar-comprobantes
+        https://nanofactura.com/ayuda/api/consultar-comprobantes
         """
         respuesta = self._request("GET", "/invoices", query=filtros or {}, raw=True)
         return respuesta["result"], respuesta.get("total", 0)
@@ -97,7 +97,7 @@ class NanoFactura:
         Devuelve el mismo diccionario que una fila del listado. Si no existe —o es del otro
         entorno— lanza ``NanoFacturaError`` con ``code`` ``NOT_FOUND`` y ``status`` 404.
 
-        https://asistentefacturaelectronica.com/ayuda/api/consultar-comprobantes#un-comprobante-por-id
+        https://nanofactura.com/ayuda/api/consultar-comprobantes#un-comprobante-por-id
         """
         return self._request("GET", f"/invoices/{invoice_id}")
 
@@ -111,7 +111,7 @@ class NanoFactura:
         Args:
             versiones: Copias a estampar. 1 original, 2 duplicado, 3 triplicado.
 
-        https://asistentefacturaelectronica.com/ayuda/api/pdf-y-email
+        https://nanofactura.com/ayuda/api/pdf-y-email
         """
         versiones = versiones or [1]
         url = f"{self.base_url}/{self.id_empresa}/invoices/{invoice_id}/pdf"
@@ -204,7 +204,7 @@ class NanoFactura:
         comprobante (10119), y con ``cancelsInSameForeignCurrency: "S"`` tiene que ser
         exactamente ésa (10038).
 
-        https://asistentefacturaelectronica.com/ayuda/api/consultas-arca#cotización-de-una-moneda
+        https://nanofactura.com/ayuda/api/consultas-arca#cotización-de-una-moneda
         """
         return self._request("GET", f"/arca/cotizacion/{moneda}", query={"date": fecha})
 

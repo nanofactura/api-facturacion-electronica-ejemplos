@@ -11,7 +11,7 @@
  *
  * Los comprobantes M (51, 52, 53) no se emiten por esta API.
  *
- * https://asistentefacturaelectronica.com/ayuda/api/tipos-de-comprobante
+ * https://nanofactura.com/ayuda/api/tipos-de-comprobante
  */
 export const TIPO_COMPROBANTE = Object.freeze({
 	FACTURA_A: 1,

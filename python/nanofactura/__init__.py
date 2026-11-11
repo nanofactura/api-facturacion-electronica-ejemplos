@@ -1,6 +1,6 @@
 """Cliente de la API de facturación electrónica ARCA de NanoFactura.
 
-Documentación: https://asistentefacturaelectronica.com/ayuda/api
+Documentación: https://nanofactura.com/ayuda/api
 """
 
 from .client import NanoFactura

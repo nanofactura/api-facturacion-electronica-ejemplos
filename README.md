@@ -1,10 +1,10 @@
 # API de Facturación Electrónica ARCA — Ejemplos de integración
 
-Ejemplos de integración con la **API REST de [NanoFactura](https://asistentefacturaelectronica.com/ayuda/api)** para emitir **facturas electrónicas de ARCA (ex AFIP)** desde cualquier sistema, en **JavaScript**, **PHP** y **Python**.
+Ejemplos de integración con la **API REST de [NanoFactura](https://nanofactura.com/ayuda/api)** para emitir **facturas electrónicas de ARCA (ex AFIP)** desde cualquier sistema, en **JavaScript**, **PHP** y **Python**.
 
 Mandás un JSON con el cliente y los ítems, y recibís el **CAE** en la misma respuesta. Sin certificados que firmar, sin XML, sin llevar numeración, sin generar el PDF.
 
-📖 **Documentación completa:** [asistentefacturaelectronica.com/ayuda/api](https://asistentefacturaelectronica.com/ayuda/api)
+📖 **Documentación completa:** [nanofactura.com/ayuda/api](https://nanofactura.com/ayuda/api)
 
 ---
 
@@ -48,7 +48,7 @@ NANOFACTURA_ID_EMPRESA=mi-empresa
 ```
 
 > **¿No tenés todavía la API key?** Necesitás una empresa con plan Premium (o los **14 días de prueba gratuita**). El certificado de ARCA, los puntos de venta y la API key se configuran una sola vez:
-> **[Guía de puesta en marcha →](https://asistentefacturaelectronica.com/ayuda/api/certificado-arca)**
+> **[Guía de puesta en marcha →](https://nanofactura.com/ayuda/api/certificado-arca)**
 
 ### 2. Verificá la conexión
 
@@ -160,7 +160,7 @@ O directamente, sin clonar nada:
 
 ```
 Implementá facturación electrónica de ARCA leyendo:
-https://asistentefacturaelectronica.com/ayuda/api/llms-full.txt
+https://nanofactura.com/ayuda/api/llms-full.txt
 
 Seguí los patrones de:
 https://github.com/nanofactura/api-facturacion-electronica-ejemplos
@@ -176,12 +176,12 @@ Si querés aportar los ejemplos en tu lenguaje, los pull requests son bienvenido
 
 | | |
 | :--- | :--- |
-| 📖 Documentación | [asistentefacturaelectronica.com/ayuda/api](https://asistentefacturaelectronica.com/ayuda/api) |
-| 🚀 Primeros pasos | [/ayuda/api/primeros-pasos](https://asistentefacturaelectronica.com/ayuda/api/primeros-pasos) |
-| 🔑 Puesta en marcha | [/ayuda/api/certificado-arca](https://asistentefacturaelectronica.com/ayuda/api/certificado-arca) |
-| 📋 Campos y equivalencia con ARCA | [/ayuda/api/campos-arca](https://asistentefacturaelectronica.com/ayuda/api/campos-arca) |
-| ❓ Preguntas frecuentes | [/ayuda/api/preguntas-frecuentes](https://asistentefacturaelectronica.com/ayuda/api/preguntas-frecuentes) |
-| 🤖 Documentación para LLMs | [/ayuda/api/llms-full.txt](https://asistentefacturaelectronica.com/ayuda/api/llms-full.txt) |
+| 📖 Documentación | [nanofactura.com/ayuda/api](https://nanofactura.com/ayuda/api) |
+| 🚀 Primeros pasos | [/ayuda/api/primeros-pasos](https://nanofactura.com/ayuda/api/primeros-pasos) |
+| 🔑 Puesta en marcha | [/ayuda/api/certificado-arca](https://nanofactura.com/ayuda/api/certificado-arca) |
+| 📋 Campos y equivalencia con ARCA | [/ayuda/api/campos-arca](https://nanofactura.com/ayuda/api/campos-arca) |
+| ❓ Preguntas frecuentes | [/ayuda/api/preguntas-frecuentes](https://nanofactura.com/ayuda/api/preguntas-frecuentes) |
+| 🤖 Documentación para LLMs | [/ayuda/api/llms-full.txt](https://nanofactura.com/ayuda/api/llms-full.txt) |
 | ✉️ Contacto | [contacto@nanofactura.com](mailto:contacto@nanofactura.com) |
 
 ## Legales
