@@ -30,6 +30,10 @@ Elegí el lenguaje que uses y leé su README.
 - **[php/README.md](php/README.md)**
 - **[python/README.md](python/README.md)**
 
+Y para que tus clientes configuren su facturación sin salir de tu sistema —datos fiscales, certificado de
+ARCA y punto de venta—, **[nanofactura-bricks/](nanofactura-bricks/README.md)**: la página con el brick y
+el endpoint que firma su token, en los tres lenguajes.
+
 ## Empezar
 
 ### 1. Cloná y configurá

@@ -26,6 +26,13 @@ condición fiscal, las tablas de códigos y el manejo de errores.
 - [Límites y buenas prácticas](https://nanofactura.com/devs/api/limites.md): Rate limit, cuotas y emisión en volumen.
 - [Preguntas frecuentes](https://nanofactura.com/devs/api/preguntas-frecuentes.md): Costo, para quién es, lenguajes, dónde ver los comprobantes.
 
+## Bricks
+
+- [Bricks](https://nanofactura.com/devs/bricks.md): Componentes para que tus clientes configuren datos fiscales, certificado y punto de venta desde tu sistema.
+- [Integración](https://nanofactura.com/devs/bricks/integracion.md): sdk.js, el elemento, fetchToken y los eventos.
+- [El token](https://nanofactura.com/devs/bricks/token.md): JWT HS256 firmado con la API key, reglas y vector de prueba.
+- [Referencia](https://nanofactura.com/devs/bricks/referencia.md): Propiedades, atributos, eventos y errores.
+
 ## Puesta en marcha
 
 - [Certificado de ARCA](https://nanofactura.com/devs/api/certificado-arca.md): Generar el CSR, tramitarlo en ARCA y autorizar la facturación.
@@ -51,3 +58,4 @@ condición fiscal, las tablas de códigos y el manejo de errores.
 - [javascript/README.md](javascript/README.md): Node.js 18+, sin dependencias.
 - [php/README.md](php/README.md): PHP 8.1+, sin dependencias.
 - [python/README.md](python/README.md): Python 3.9+, con requests.
+- [nanofactura-bricks/README.md](nanofactura-bricks/README.md): Bricks: la página con el brick de configuración de la facturación y el endpoint que firma su token, en Node, PHP y Python.

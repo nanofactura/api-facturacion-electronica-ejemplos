@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Mi sistema · Facturación</title>
+	<link rel="stylesheet" href="/estilos.css">
+	<!-- sdk.js de NanoFactura. El servidor reemplaza la URL con NANOFACTURA_BRICKS_URL. -->
+	<script src="{{SDK_URL}}" async></script>
+	<script src="/app.js" defer></script>
+</head>
+<body>
+	<header class="barra">Mi sistema de gestión</header>
+	<main>
+		<h1>Facturación electrónica</h1>
+		<p id="estado" class="estado">Configurá tu empresa para empezar a facturar.</p>
+
+		<!-- El brick: datos fiscales, certificado y punto de venta. Pide el token con fetchToken (app.js). -->
+		<nanofactura-invoicing-settings id="facturacion" primary-color="#0a7d4f"></nanofactura-invoicing-settings>
+
+		<h2>Eventos</h2>
+		<ol id="eventos" class="eventos"></ol>
+	</main>
+</body>
+</html>

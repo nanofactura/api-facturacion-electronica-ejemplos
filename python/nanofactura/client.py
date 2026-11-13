@@ -13,6 +13,7 @@ from typing import Any
 
 import requests
 
+from .bricks import crear_token_brick
 from .errors import NanoFacturaError
 
 
@@ -215,6 +216,16 @@ class NanoFactura:
     def datos_empresa(self) -> dict:
         """Datos fiscales de la empresa."""
         return self._request("GET", "/details")
+
+    # ── Bricks ───────────────────────────────────────────────────────────────
+
+    def crear_token_brick(self, scope: list[str], origin: str, actor: str, duracion: int = 600) -> str:
+        """El token de NanoFactura Bricks para esta empresa, firmado con la API key de este cliente,
+        que tiene que ser apta para Bricks. No llama a la API.
+
+        https://nanofactura.com/devs/bricks/token
+        """
+        return crear_token_brick(self.api_key, self.id_empresa, scope, origin, actor, duracion)
 
     # ── Interno ──────────────────────────────────────────────────────────────
 

@@ -257,6 +257,57 @@ final class Client
         return $this->request('GET', '/details');
     }
 
+    // ── Bricks ───────────────────────────────────────────────────────────────
+
+    /**
+     * El token de NanoFactura Bricks para esta empresa: un JWT HS256 firmado con la API key de este
+     * cliente, que tiene que ser apta para Bricks. No llama a la API.
+     *
+     * @param list<string> $scope  ['issuer:write', 'certificates:write', 'points-of-sale:write']
+     * @param string $origin  El origen exacto de tu página: https://app.tusistema.com
+     * @param string $actor  Tu referencia al usuario que opera. Queda en la bitácora.
+     * @param int $duracion  Segundos, hasta 900.
+     * @param int|null $ahora  Segundos desde 1970. Sólo para probar contra el vector de prueba.
+     *
+     * @see https://nanofactura.com/devs/bricks/token
+     */
+    public function crearTokenBrick(array $scope, string $origin, string $actor, int $duracion = 600, ?int $ahora = null): string
+    {
+        if ($scope === [] || count($scope) > 8 || count(array_unique($scope)) !== count($scope)) {
+            throw new \InvalidArgumentException('scope tiene que tener entre 1 y 8 scopes, sin repetir.');
+        }
+        if (!preg_match('#^https?://[^/]+$#', $origin)) {
+            throw new \InvalidArgumentException('origin es el origen exacto de la página, sin ruta ni barra final: https://app.tusistema.com');
+        }
+        if ($actor === '') {
+            throw new \InvalidArgumentException('Falta actor: tu referencia al usuario que opera.');
+        }
+        if ($duracion < 1 || $duracion > 900) {
+            throw new \InvalidArgumentException('La duración va de 1 a 900 segundos.');
+        }
+
+        $ahora ??= time();
+        $header = ['alg' => 'HS256', 'typ' => 'JWT'];
+        $payload = [
+            'company' => $this->idEmpresa,
+            'scope' => array_values($scope),
+            'iat' => $ahora,
+            'exp' => $ahora + $duracion,
+            'origin' => $origin,
+            'actor' => $actor,
+        ];
+        // Sin escapar barras ni acentos: el JSON tiene que ser el mismo que arma cualquier otro lenguaje.
+        $json = static fn (array $valor): string => json_encode($valor, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $entrada = self::base64url($json($header)) . '.' . self::base64url($json($payload));
+
+        return $entrada . '.' . self::base64url(hash_hmac('sha256', $entrada, $this->apiKey, true));
+    }
+
+    private static function base64url(string $datos): string
+    {
+        return rtrim(strtr(base64_encode($datos), '+/', '-_'), '=');
+    }
+
     // ── Interno ──────────────────────────────────────────────────────────────
 
     /**

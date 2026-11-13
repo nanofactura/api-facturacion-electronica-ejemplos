@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { NanoFacturaError } from './errors.js'
+import { crearTokenBrick } from './bricks.js'
 
 /**
  * Cliente de la API de facturación electrónica de NanoFactura.
@@ -199,6 +200,23 @@ export class NanoFactura {
 	/** Datos fiscales de la empresa. */
 	async datosEmpresa() {
 		return this.#request('GET', '/details')
+	}
+
+	// ── Bricks ────────────────────────────────────────────────────────────────
+
+	/**
+	 * El token de NanoFactura Bricks para esta empresa, firmado con la API key de este cliente, que
+	 * tiene que ser apta para Bricks. No llama a la API: se firma acá.
+	 *
+	 * @param {object} opciones
+	 * @param {string[]} opciones.scope    `['issuer:write', 'certificates:write', 'points-of-sale:write']`
+	 * @param {string} opciones.origin     El origen exacto de tu página.
+	 * @param {string} opciones.actor      Tu referencia al usuario que opera.
+	 * @param {number} [opciones.duracion] Segundos, hasta 900. Por defecto 600.
+	 * @see https://nanofactura.com/devs/bricks/token
+	 */
+	crearTokenBrick({ scope, origin, actor, duracion }) {
+		return crearTokenBrick({ apiKey: this.apiKey, idEmpresa: this.idEmpresa, scope, origin, actor, duracion })
 	}
 
 	// ── Interno ───────────────────────────────────────────────────────────────

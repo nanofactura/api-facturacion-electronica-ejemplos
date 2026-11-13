@@ -1,0 +1,44 @@
+body {
+	margin: 0;
+	font-family: system-ui, sans-serif;
+	background: #f6f4ef;
+	color: #222;
+}
+
+.barra {
+	padding: 12px 16px;
+	background: #2d2a26;
+	color: #fff;
+}
+
+main {
+	max-width: 880px;
+	margin: 0 auto;
+	padding: 16px;
+}
+
+.estado {
+	padding: 8px 12px;
+	border-left: 4px solid #c9a227;
+	background: #fff;
+}
+
+.estado.lista {
+	border-left-color: #0a7d4f;
+}
+
+.eventos {
+	padding: 0;
+	list-style: none;
+}
+
+.eventos li {
+	padding: 8px 0;
+	border-top: 1px solid #ddd;
+}
+
+.eventos pre {
+	margin: 4px 0 0;
+	font-size: 12px;
+	white-space: pre-wrap;
+}

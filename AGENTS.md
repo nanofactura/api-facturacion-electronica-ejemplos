@@ -37,6 +37,8 @@ php/examples/
 python/nanofactura/client.py    lo mismo, en Python 3.9+
 python/nanofactura/constants/
 python/examples/
+
+nanofactura-bricks/             la página con el brick de configuración y el endpoint que firma su token
 ```
 
 Los tres lenguajes implementan el **mismo** contrato y los **mismos** doce ejemplos. Si tenés que agregar algo en uno, agregalo en los tres.
@@ -62,6 +64,19 @@ Los tres lenguajes implementan el **mismo** contrato y los **mismos** doce ejemp
 9. **No hardcodees importes de umbrales de ARCA** (por ejemplo, a partir de cuánto hay que identificar al comprador). Cambian por resolución. Manejá el rechazo `10015` en su lugar.
 
 10. **La API key nunca va en el código ni en el navegador.** Va en `NANOFACTURA_API_KEY`, y la API se llama desde el servidor.
+
+## Bricks
+
+Si el usuario quiere que sus clientes configuren la facturación (datos fiscales, certificado y punto de
+venta) desde su sistema, eso es NanoFactura Bricks: leé `https://nanofactura.com/devs/bricks/integracion.md`
+y `nanofactura-bricks/README.md`.
+
+- **El token lo firma el servidor** con `crearTokenBrick` (`crear_token_brick` en Python), con una API key
+  creada con «Usar también para NanoFactura Bricks». La API key nunca va al navegador.
+- **`fetchToken` es obligatoria** en el elemento: una función que le pide un token nuevo a ese endpoint.
+- **El endpoint exige la sesión del sistema**, rechaza si `Sec-Fetch-Site` no es `same-origin` y responde
+  con `Cache-Control: no-store`.
+- **Comprobá cualquier implementación nueva** contra `nanofactura-bricks/vector-de-prueba.json`.
 
 ## Entornos
 
