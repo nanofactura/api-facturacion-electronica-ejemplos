@@ -94,7 +94,7 @@ const venta = {
 	//
 	// Ninguno hace falta para emitir. Los que usan constantes que este ejemplo todavía no importa
 	// (MONEDA, TRIBUTO) piden agregarlas al `import` de arriba.
-	// Referencia: https://nanofactura.com/ayuda/api/emitir-comprobante
+	// Referencia: https://nanofactura.com/devs/api/emitir-comprobante
 	//
 	// idempotency: 'TICKET-88213',            // tu clave única. Si no la mandás, el cliente genera un UUID
 	// legend: '¡Gracias por su compra!',      // leyenda impresa en el comprobante. Máx. 200

@@ -17,7 +17,7 @@ class TipoComprobante(IntEnum):
 
     Los comprobantes M (51, 52, 53) no se emiten por esta API.
 
-    https://nanofactura.com/ayuda/api/tipos-de-comprobante
+    https://nanofactura.com/devs/api/tipos-de-comprobante
     """
 
     FACTURA_A = 1

@@ -7,7 +7,7 @@ namespace NanoFactura;
 /**
  * Cliente de la API de facturación electrónica de NanoFactura.
  *
- * Documentación: https://nanofactura.com/ayuda/api
+ * Documentación: https://nanofactura.com/devs/api
  *
  * No tiene dependencias: usa cURL, que viene con PHP.
  */
@@ -63,7 +63,7 @@ final class Client
      * Devuelve el comprobante con `quota` agregado: el estado del cupo mensual viaja al lado de
      * `result` y no adentro, porque es de la empresa y no del comprobante. Puede ser null.
      *
-     * @see https://nanofactura.com/ayuda/api/emitir-comprobante
+     * @see https://nanofactura.com/devs/api/emitir-comprobante
      */
     public function emitirComprobante(array $payload): array
     {
@@ -78,7 +78,7 @@ final class Client
      * Lista comprobantes del entorno de la clave.
      *
      * @return array{comprobantes: array, total: int} `total` es cuántos matchean el filtro, no los de la página.
-     * @see https://nanofactura.com/ayuda/api/consultar-comprobantes
+     * @see https://nanofactura.com/devs/api/consultar-comprobantes
      */
     public function listarComprobantes(array $filtros = []): array
     {
@@ -92,7 +92,7 @@ final class Client
      * listado. Si no existe —o es del otro entorno— lanza `ApiException` con `errorCode`
      * `NOT_FOUND` y `status` 404.
      *
-     * @see https://nanofactura.com/ayuda/api/consultar-comprobantes#un-comprobante-por-id
+     * @see https://nanofactura.com/devs/api/consultar-comprobantes#un-comprobante-por-id
      */
     public function obtenerComprobante(int|string $invoiceId): array
     {
@@ -107,7 +107,7 @@ final class Client
      * esperarPdf().
      *
      * @param int[] $versiones 1 original, 2 duplicado, 3 triplicado.
-     * @see https://nanofactura.com/ayuda/api/pdf-y-email
+     * @see https://nanofactura.com/devs/api/pdf-y-email
      */
     public function descargarPdf(int|string $invoiceId, array $versiones = [1]): string
     {
@@ -234,7 +234,7 @@ final class Client
      *
      * @param string $moneda Código de ARCA: `Moneda::DOLAR`.
      * @param string|null $fecha La del comprobante, YYYYMMDD.
-     * @see https://nanofactura.com/ayuda/api/consultas-arca#cotización-de-una-moneda
+     * @see https://nanofactura.com/devs/api/consultas-arca#cotización-de-una-moneda
      */
     public function consultarCotizacion(string $moneda, ?string $fecha = null): array
     {

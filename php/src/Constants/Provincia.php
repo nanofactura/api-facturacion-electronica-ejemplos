@@ -19,7 +19,7 @@ namespace NanoFactura\Constants;
  * autónomo pero cuenta como jurisdicción propia para Ingresos Brutos. Los códigos son de ARCA y no
  * son correlativos: el 15 no se usa.
  *
- * https://nanofactura.com/ayuda/api/tablas/provincias
+ * https://nanofactura.com/devs/api/tablas/provincias
  */
 final class Provincia
 {

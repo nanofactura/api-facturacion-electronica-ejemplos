@@ -13,7 +13,7 @@ namespace NanoFactura\Constants;
  * La mayoría de las integraciones no usa este campo: sólo corresponde si sos agente de percepción
  * o retención, o si tenés que informar impuestos internos o tasas municipales.
  *
- * https://nanofactura.com/ayuda/api/tablas/tributos
+ * https://nanofactura.com/devs/api/tablas/tributos
  */
 final class Tributo
 {

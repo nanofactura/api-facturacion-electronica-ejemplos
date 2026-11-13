@@ -7,7 +7,7 @@
  *
  * Los `price` de los ítems van EN LA MONEDA DEL COMPROBANTE, no convertidos a pesos.
  *
- * https://nanofactura.com/ayuda/api/tablas/monedas
+ * https://nanofactura.com/devs/api/tablas/monedas
  */
 export const MONEDA = Object.freeze({
 	PESOS: 'PES', // por defecto

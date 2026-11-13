@@ -4,7 +4,7 @@ import { NanoFacturaError } from './errors.js'
 /**
  * Cliente de la API de facturación electrónica de NanoFactura.
  *
- * Documentación: https://nanofactura.com/ayuda/api
+ * Documentación: https://nanofactura.com/devs/api
  *
  * No tiene dependencias: usa el `fetch` nativo de Node 18+.
  */
@@ -48,7 +48,7 @@ export class NanoFactura {
 	 * expone acá para no tener que consultarlo aparte. Puede ser `null` —en reintentos
 	 * idempotentes, que no consumen—, así que tratalo como opcional.
 	 *
-	 * @see https://nanofactura.com/ayuda/api/emitir-comprobante
+	 * @see https://nanofactura.com/devs/api/emitir-comprobante
 	 */
 	async emitirComprobante(payload) {
 		const respuesta = await this.#request('POST', '/invoices', {
@@ -62,7 +62,7 @@ export class NanoFactura {
 	 * Lista comprobantes del entorno de la clave.
 	 * Devuelve `{ result, total }`, donde `total` es cuántos matchean el filtro (no los de la página).
 	 *
-	 * @see https://nanofactura.com/ayuda/api/consultar-comprobantes
+	 * @see https://nanofactura.com/devs/api/consultar-comprobantes
 	 */
 	async listarComprobantes(filtros = {}) {
 		const { result, total } = await this.#request('GET', '/invoices', { query: filtros, raw: true })
@@ -74,7 +74,7 @@ export class NanoFactura {
 	 * listado. Si no existe —o es del otro entorno— lanza un `NanoFacturaError` con `code`
 	 * `NOT_FOUND` y `status` 404.
 	 *
-	 * @see https://nanofactura.com/ayuda/api/consultar-comprobantes#un-comprobante-por-id
+	 * @see https://nanofactura.com/devs/api/consultar-comprobantes#un-comprobante-por-id
 	 */
 	async obtenerComprobante(invoiceId) {
 		return this.#request('GET', `/invoices/${invoiceId}`)
@@ -87,7 +87,7 @@ export class NanoFactura {
 	 * se genera en segundo plano, así que puede no estar listo apenas emitido — para eso está
 	 * `esperarPdf()`.
 	 *
-	 * @see https://nanofactura.com/ayuda/api/pdf-y-email
+	 * @see https://nanofactura.com/devs/api/pdf-y-email
 	 */
 	async descargarPdf(invoiceId, versiones = [1]) {
 		const url = `${this.baseUrl}/${this.idEmpresa}/invoices/${invoiceId}/pdf?versions=${versiones.join(',')}`
@@ -185,7 +185,7 @@ export class NanoFactura {
 	 * @param {string} moneda  Código de ARCA: `MONEDA.DOLAR`.
 	 * @param {object} [options]
 	 * @param {string} [options.fecha]  La del comprobante, YYYYMMDD.
-	 * @see https://nanofactura.com/ayuda/api/consultas-arca#cotización-de-una-moneda
+	 * @see https://nanofactura.com/devs/api/consultas-arca#cotización-de-una-moneda
 	 */
 	async consultarCotizacion(moneda, { fecha } = {}) {
 		return this.#request('GET', `/arca/cotizacion/${moneda}`, { query: { date: fecha } })

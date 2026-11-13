@@ -5,7 +5,7 @@
 > Python. Mandás un JSON con el cliente y los ítems, y recibís el CAE.
 
 La documentación completa, en texto plano y autocontenida, está en:
-https://nanofactura.com/ayuda/api/llms-full.txt
+https://nanofactura.com/devs/api/llms-full.txt
 
 Leela antes de escribir código: trae todos los endpoints, la equivalencia de
 cada campo con ARCA, la obligatoriedad según el tipo de comprobante y la
@@ -13,36 +13,36 @@ condición fiscal, las tablas de códigos y el manejo de errores.
 
 ## Documentación
 
-- [Introducción](https://nanofactura.com/ayuda/api.md): Qué es la API, cómo se integra y qué resuelve.
-- [Primeros pasos](https://nanofactura.com/ayuda/api/primeros-pasos.md): Primera factura de prueba, con ejemplos en curl, JavaScript, PHP y Python.
-- [Autenticación](https://nanofactura.com/ayuda/api/autenticacion.md): Bearer token, entornos TEST_/PROD_, alcance y permisos.
-- [Emitir un comprobante](https://nanofactura.com/ayuda/api/emitir-comprobante.md): Referencia completa del endpoint de emisión.
-- [Campos y equivalencia con ARCA](https://nanofactura.com/ayuda/api/campos-arca.md): Diccionario campo por campo y matriz de obligatoriedad.
-- [Qué comprobante emitir](https://nanofactura.com/ayuda/api/tipos-de-comprobante.md): Factura A, B, C o M según condición fiscal. Notas de crédito.
-- [Consultar comprobantes](https://nanofactura.com/ayuda/api/consultar-comprobantes.md): Filtros, orden y paginado.
-- [PDF y email](https://nanofactura.com/ayuda/api/pdf-y-email.md): Obtener el PDF a demanda y enviarlo al cliente.
-- [Consultas a ARCA](https://nanofactura.com/ayuda/api/consultas-arca.md): Padrón de contribuyentes y diagnóstico de conexión.
-- [Errores](https://nanofactura.com/ayuda/api/errores.md): Todos los códigos y cuáles reintentar.
-- [Límites y buenas prácticas](https://nanofactura.com/ayuda/api/limites.md): Rate limit, cuotas y emisión en volumen.
-- [Preguntas frecuentes](https://nanofactura.com/ayuda/api/preguntas-frecuentes.md): Costo, para quién es, lenguajes, dónde ver los comprobantes.
+- [Introducción](https://nanofactura.com/devs/api.md): Qué es la API, cómo se integra y qué resuelve.
+- [Primeros pasos](https://nanofactura.com/devs/api/primeros-pasos.md): Primera factura de prueba, con ejemplos en curl, JavaScript, PHP y Python.
+- [Autenticación](https://nanofactura.com/devs/api/autenticacion.md): Bearer token, entornos TEST_/PROD_, alcance y permisos.
+- [Emitir un comprobante](https://nanofactura.com/devs/api/emitir-comprobante.md): Referencia completa del endpoint de emisión.
+- [Campos y equivalencia con ARCA](https://nanofactura.com/devs/api/campos-arca.md): Diccionario campo por campo y matriz de obligatoriedad.
+- [Qué comprobante emitir](https://nanofactura.com/devs/api/tipos-de-comprobante.md): Factura A, B, C o M según condición fiscal. Notas de crédito.
+- [Consultar comprobantes](https://nanofactura.com/devs/api/consultar-comprobantes.md): Filtros, orden y paginado.
+- [PDF y email](https://nanofactura.com/devs/api/pdf-y-email.md): Obtener el PDF a demanda y enviarlo al cliente.
+- [Consultas a ARCA](https://nanofactura.com/devs/api/consultas-arca.md): Padrón de contribuyentes y diagnóstico de conexión.
+- [Errores](https://nanofactura.com/devs/api/errores.md): Todos los códigos y cuáles reintentar.
+- [Límites y buenas prácticas](https://nanofactura.com/devs/api/limites.md): Rate limit, cuotas y emisión en volumen.
+- [Preguntas frecuentes](https://nanofactura.com/devs/api/preguntas-frecuentes.md): Costo, para quién es, lenguajes, dónde ver los comprobantes.
 
 ## Puesta en marcha
 
-- [Certificado de ARCA](https://nanofactura.com/ayuda/api/certificado-arca.md): Generar el CSR, tramitarlo en ARCA y autorizar la facturación.
-- [Puntos de venta](https://nanofactura.com/ayuda/api/puntos-de-venta.md): Alta en ARCA y en NanoFactura, y carga del logo.
-- [API Keys](https://nanofactura.com/ayuda/api/api-keys.md): Crear, elegir entorno y permisos, y revocar.
+- [Certificado de ARCA](https://nanofactura.com/devs/api/certificado-arca.md): Generar el CSR, tramitarlo en ARCA y autorizar la facturación.
+- [Puntos de venta](https://nanofactura.com/devs/api/puntos-de-venta.md): Alta en ARCA y en NanoFactura, y carga del logo.
+- [API Keys](https://nanofactura.com/devs/api/api-keys.md): Crear, elegir entorno y permisos, y revocar.
 
 ## Tablas de códigos de ARCA
 
-- [Tipos de comprobante](https://nanofactura.com/ayuda/api/tablas/tipos-de-comprobante.md): Factura A, B, C, M y notas de crédito y débito.
-- [Alícuotas de IVA](https://nanofactura.com/ayuda/api/tablas/alicuotas-iva.md): 21%, 10,5%, 27%, 5%, 2,5%, exento y no gravado.
-- [Condiciones de IVA](https://nanofactura.com/ayuda/api/tablas/condiciones-iva.md): Responsable inscripto, monotributo, consumidor final, exento.
-- [Tipos de documento](https://nanofactura.com/ayuda/api/tablas/tipos-de-documento.md): CUIT 80, CUIL 86, DNI 96, sin identificar 99.
-- [Unidades de medida](https://nanofactura.com/ayuda/api/tablas/unidades-de-medida.md): Unidades, kilogramos, metros, litros.
-- [Monedas](https://nanofactura.com/ayuda/api/tablas/monedas.md): Pesos, dólar, euro, y cómo informar la cotización.
-- [Tributos](https://nanofactura.com/ayuda/api/tablas/tributos.md): Ingresos Brutos, percepciones, impuestos internos.
-- [Provincias](https://nanofactura.com/ayuda/api/tablas/provincias.md): Los 24 códigos de provincia para el campo stateId.
-- [Condiciones de venta](https://nanofactura.com/ayuda/api/tablas/condiciones-de-venta.md): Contado, tarjeta, transferencia, cuenta corriente: se imprimen en el comprobante.
+- [Tipos de comprobante](https://nanofactura.com/devs/api/tablas/tipos-de-comprobante.md): Factura A, B, C, M y notas de crédito y débito.
+- [Alícuotas de IVA](https://nanofactura.com/devs/api/tablas/alicuotas-iva.md): 21%, 10,5%, 27%, 5%, 2,5%, exento y no gravado.
+- [Condiciones de IVA](https://nanofactura.com/devs/api/tablas/condiciones-iva.md): Responsable inscripto, monotributo, consumidor final, exento.
+- [Tipos de documento](https://nanofactura.com/devs/api/tablas/tipos-de-documento.md): CUIT 80, CUIL 86, DNI 96, sin identificar 99.
+- [Unidades de medida](https://nanofactura.com/devs/api/tablas/unidades-de-medida.md): Unidades, kilogramos, metros, litros.
+- [Monedas](https://nanofactura.com/devs/api/tablas/monedas.md): Pesos, dólar, euro, y cómo informar la cotización.
+- [Tributos](https://nanofactura.com/devs/api/tablas/tributos.md): Ingresos Brutos, percepciones, impuestos internos.
+- [Provincias](https://nanofactura.com/devs/api/tablas/provincias.md): Los 24 códigos de provincia para el campo stateId.
+- [Condiciones de venta](https://nanofactura.com/devs/api/tablas/condiciones-de-venta.md): Contado, tarjeta, transferencia, cuenta corriente: se imprimen en el comprobante.
 
 ## Este repositorio
 

@@ -23,7 +23,7 @@ namespace NanoFactura\Constants;
  * las rechaza como condición del receptor (error 10242): no las mandes. Tampoco el 2 (Responsable no
  * Inscripto), que está derogado.
  *
- * https://nanofactura.com/ayuda/api/tablas/condiciones-iva
+ * https://nanofactura.com/devs/api/tablas/condiciones-iva
  */
 final class CondicionIva
 {

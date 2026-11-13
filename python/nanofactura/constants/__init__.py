@@ -8,7 +8,7 @@ Son ``IntEnum`` (y ``str`` + ``Enum`` para las monedas y las condiciones de vent
 ``json.dumps`` las serializa como el entero o el string que espera la API, sin tener que acordarse
 de ``.value`` en cada uso.
 
-Referencia: https://nanofactura.com/ayuda/api/campos-arca
+Referencia: https://nanofactura.com/devs/api/campos-arca
 """
 
 from .alicuotas_iva import AlicuotaIva

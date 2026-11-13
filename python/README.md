@@ -4,12 +4,12 @@ Cliente y ejemplos para emitir **facturas electrónicas de ARCA (ex AFIP)** desd
 
 Una sola dependencia: **`requests`**.
 
-📖 [Documentación completa](https://nanofactura.com/ayuda/api)
+📖 [Documentación completa](https://nanofactura.com/devs/api)
 
 ## Requisitos
 
 - **Python 3.9 o superior**
-- Una API key de NanoFactura → [cómo obtenerla](https://nanofactura.com/ayuda/api/api-keys)
+- Una API key de NanoFactura → [cómo obtenerla](https://nanofactura.com/devs/api/api-keys)
 
 ## Instalación
 
@@ -173,7 +173,7 @@ AlicuotaIva.VEINTIUNO.porcentaje       # 21.0
 
 ## Enlaces
 
-- [Documentación de la API](https://nanofactura.com/ayuda/api)
-- [Campos y equivalencia con ARCA](https://nanofactura.com/ayuda/api/campos-arca)
-- [Errores](https://nanofactura.com/ayuda/api/errores)
-- [contacto@nanofactura.com](mailto:contacto@nanofactura.com)
+- [Documentación de la API](https://nanofactura.com/devs/api)
+- [Campos y equivalencia con ARCA](https://nanofactura.com/devs/api/campos-arca)
+- [Errores](https://nanofactura.com/devs/api/errores)
+- [hola@nanofactura.com](mailto:hola@nanofactura.com)

@@ -7,7 +7,7 @@
  * No hay código de "hora": lo habitual es usar UNIDADES con la cantidad de horas y aclararlo en la
  * descripción.
  *
- * https://nanofactura.com/ayuda/api/tablas/unidades-de-medida
+ * https://nanofactura.com/devs/api/tablas/unidades-de-medida
  */
 export const UNIDAD = Object.freeze({
 	UNIDADES: 7, // por defecto

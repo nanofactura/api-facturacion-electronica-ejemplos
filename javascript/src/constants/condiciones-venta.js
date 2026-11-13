@@ -6,7 +6,7 @@
  * tarjeta lleva las dos. Con OTRA, `otherSaleCondition` es el texto que se imprime en su lugar
  * (máx. 40 caracteres). Sin el campo, el comprobante sale sin condición de venta.
  *
- * https://nanofactura.com/ayuda/api/tablas/condiciones-de-venta
+ * https://nanofactura.com/devs/api/tablas/condiciones-de-venta
  */
 export const CONDICION_VENTA = Object.freeze({
 	CONTADO: 'CONTADO',

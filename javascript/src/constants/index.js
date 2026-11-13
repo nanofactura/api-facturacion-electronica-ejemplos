@@ -5,7 +5,7 @@
  * de IVA) y en el cliente (condición frente al IVA), y los códigos se solapan. `5` es 21% en un
  * ítem y Consumidor Final en el cliente. Escribir el nombre hace imposible confundirlos.
  *
- * Referencia: https://nanofactura.com/ayuda/api/campos-arca
+ * Referencia: https://nanofactura.com/devs/api/campos-arca
  */
 
 export { TIPO_COMPROBANTE, LETRA_COMPROBANTE } from './tipos-comprobante.js'

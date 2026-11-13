@@ -11,7 +11,7 @@ class AlicuotaIva(IntEnum):
 
     En los comprobantes C el campo no va: no se discrimina IVA y todas las líneas van al neto.
 
-    https://nanofactura.com/ayuda/api/tablas/alicuotas-iva
+    https://nanofactura.com/devs/api/tablas/alicuotas-iva
     """
 
     NO_GRAVADO = 1    # suma al importe no gravado; no genera IVA

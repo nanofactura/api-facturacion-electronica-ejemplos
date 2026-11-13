@@ -7,7 +7,7 @@ Este repositorio contiene ejemplos de integración con la **API REST de NanoFact
 **La documentación completa, en texto plano y autocontenida:**
 
 ```
-https://nanofactura.com/ayuda/api/llms-full.txt
+https://nanofactura.com/devs/api/llms-full.txt
 ```
 
 Trae todos los endpoints, los campos con su equivalencia en ARCA, la obligatoriedad según el tipo de comprobante, las tablas de códigos y el manejo de errores. Leelo antes de escribir código: no hay que adivinar nada.
@@ -16,12 +16,12 @@ Páginas sueltas, si necesitás sólo una:
 
 | Tema | URL (agregá `.md` para el Markdown crudo) |
 | :--- | :--- |
-| Emitir un comprobante | `https://nanofactura.com/ayuda/api/emitir-comprobante.md` |
-| Campos y equivalencia con ARCA | `https://nanofactura.com/ayuda/api/campos-arca.md` |
-| Qué comprobante emitir | `https://nanofactura.com/ayuda/api/tipos-de-comprobante.md` |
-| Errores | `https://nanofactura.com/ayuda/api/errores.md` |
-| Consultar comprobantes | `https://nanofactura.com/ayuda/api/consultar-comprobantes.md` |
-| PDF y email | `https://nanofactura.com/ayuda/api/pdf-y-email.md` |
+| Emitir un comprobante | `https://nanofactura.com/devs/api/emitir-comprobante.md` |
+| Campos y equivalencia con ARCA | `https://nanofactura.com/devs/api/campos-arca.md` |
+| Qué comprobante emitir | `https://nanofactura.com/devs/api/tipos-de-comprobante.md` |
+| Errores | `https://nanofactura.com/devs/api/errores.md` |
+| Consultar comprobantes | `https://nanofactura.com/devs/api/consultar-comprobantes.md` |
+| PDF y email | `https://nanofactura.com/devs/api/pdf-y-email.md` |
 
 ## Estructura
 
@@ -80,4 +80,4 @@ NANOFACTURA_BASE_URL=https://nanofactura.com/api
 ## Lo que esta API no hace
 
 No crea certificados de ARCA, no administra suscripciones ni pagos, no invita usuarios y no crea otras API keys. Todo eso se hace desde la aplicación web, con usuario. Si el pedido del usuario requiere alguna de esas cosas, indicale que vaya a
-`https://nanofactura.com/ayuda/api/certificado-arca`.
+`https://nanofactura.com/devs/api/certificado-arca`.
