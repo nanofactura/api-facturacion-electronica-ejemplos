@@ -97,3 +97,11 @@ cómo queda en tu página antes de tener el endpoint:
 Lo que cargues en la demo queda en tu navegador hasta que la reinicies. Con scopes como valor, se ve como
 con un token que los tuviera: `demo="issuer:write certificates:read"`. Para probar colores, secciones y
 permisos y copiar el código, está la [demo en vivo](https://nanofactura.com/devs/bricks/demo).
+
+## Alta de empresas de clientes
+
+Con el servicio SaaS, `<nanofactura-company-onboarding>` da de alta la empresa de un cliente y lo guía
+hasta dejarla lista. El token se firma igual, con el id del cliente en `child` (`idEmpresaHija` en
+`crearTokenBrick`) y los scopes de uno de sus dos modos. Si el id no se puede usar, el brick emite
+`COMPANY_ID_UNAVAILABLE`: guardá el intento siguiente de `idEmpresaHija()` y montalo otra vez. Ver
+[Alta de empresas](https://nanofactura.com/devs/bricks/alta-de-empresas).

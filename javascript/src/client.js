@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { NanoFacturaError } from './errors.js'
-import { crearTokenBrick } from './bricks.js'
+import { crearTokenBrick, idEmpresaHija } from './bricks.js'
 
 /**
  * Cliente de la API de facturación electrónica de NanoFactura.
@@ -215,8 +215,72 @@ export class NanoFactura {
 	 * @param {number} [opciones.duracion] Segundos, hasta 900. Por defecto 600.
 	 * @see https://nanofactura.com/devs/bricks/token
 	 */
-	crearTokenBrick({ scope, origin, actor, duracion }) {
-		return crearTokenBrick({ apiKey: this.apiKey, idEmpresa: this.idEmpresa, scope, origin, actor, duracion })
+	crearTokenBrick({ scope, origin, actor, duracion, idEmpresaHija }) {
+		return crearTokenBrick({ apiKey: this.apiKey, idEmpresa: this.idEmpresa, scope, origin, actor, duracion, idEmpresaHija })
+	}
+
+	// ── Empresas de tus clientes (servicio SaaS) ──────────────────────────────
+
+	/**
+	 * Da de alta la empresa de un cliente. Si ya es un cliente tuyo, la devuelve igual. Si el id es de
+	 * otra empresa, lanza un `NanoFacturaError` con `code` `COMPANY_ID_UNAVAILABLE`: ver `darDeAltaCliente()`.
+	 *
+	 * @see https://nanofactura.com/devs/api/empresas-de-clientes#alta
+	 */
+	async crearEmpresaHija({ idEmpresaHija, cuit, razonSocial, condIVA, inicioActividades }) {
+		return this.#request('POST', '/companies', {
+			body: { companyId: idEmpresaHija, cuit, razonSocial, condIVA, inicioActividades },
+		})
+	}
+
+	/**
+	 * El alta con el id recomendado: prueba `idEmpresaHija(marca, idCliente, intento)` desde el primer
+	 * intento hasta que uno esté libre. Devuelve la empresa: guardá su `companyId`.
+	 */
+	async darDeAltaCliente({ marca, idCliente, cuit, razonSocial, condIVA, inicioActividades, intentos = 5 }) {
+		for (let intento = 1; intento <= intentos; intento++) {
+			try {
+				return await this.crearEmpresaHija({
+					idEmpresaHija: idEmpresaHija(marca, idCliente, intento),
+					cuit,
+					razonSocial,
+					condIVA,
+					inicioActividades,
+				})
+			} catch (error) {
+				if (error.code !== 'COMPANY_ID_UNAVAILABLE' || intento === intentos) throw error
+			}
+		}
+	}
+
+	/**
+	 * Lo que ARCA tiene de una CUIT, para precargar el alta: razón social, condición frente al IVA e
+	 * inicio de actividades.
+	 *
+	 * @see https://nanofactura.com/devs/api/empresas-de-clientes#consultar-la-cuit-antes-del-alta
+	 */
+	async consultarCuitCliente(cuit) {
+		return this.#request('POST', '/companies/lookup', { body: { cuit } })
+	}
+
+	/**
+	 * Las empresas de tus clientes, de la última alta a la primera. Filtros: `q` (comienzo del id o de la
+	 * CUIT), `deleted` (`true` o `false`), `limit` y `cursor`. Devuelve `{ results, nextCursor }`.
+	 *
+	 * @see https://nanofactura.com/devs/api/empresas-de-clientes#listado
+	 */
+	async listarEmpresasHijas(filtros = {}) {
+		return this.#request('GET', '/companies', { query: filtros })
+	}
+
+	/**
+	 * Elimina la empresa de un cliente, con sus comprobantes, certificados y puntos de venta. No se puede
+	 * deshacer: sus datos se borran del todo en `purgeDate`.
+	 *
+	 * @see https://nanofactura.com/devs/api/empresas-de-clientes#eliminación
+	 */
+	async eliminarEmpresaHija(idEmpresaHija) {
+		return this.#request('DELETE', `/companies/${encodeURIComponent(idEmpresaHija)}`)
 	}
 
 	// ── Interno ───────────────────────────────────────────────────────────────

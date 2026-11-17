@@ -10,10 +10,11 @@ import random
 import time
 import uuid
 from typing import Any
+from urllib.parse import quote
 
 import requests
 
-from .bricks import crear_token_brick
+from .bricks import crear_token_brick, id_empresa_hija
 from .errors import NanoFacturaError
 
 
@@ -219,13 +220,89 @@ class NanoFactura:
 
     # ── Bricks ───────────────────────────────────────────────────────────────
 
-    def crear_token_brick(self, scope: list[str], origin: str, actor: str, duracion: int = 600) -> str:
+    def crear_token_brick(
+        self, scope: list[str], origin: str, actor: str, duracion: int = 600, id_empresa_hija: str | None = None
+    ) -> str:
         """El token de NanoFactura Bricks para esta empresa, firmado con la API key de este cliente,
-        que tiene que ser apta para Bricks. No llama a la API.
+        que tiene que ser apta para Bricks. No llama a la API. ``id_empresa_hija`` es sólo para el brick
+        de alta.
 
         https://nanofactura.com/devs/bricks/token
         """
-        return crear_token_brick(self.api_key, self.id_empresa, scope, origin, actor, duracion)
+        return crear_token_brick(
+            self.api_key, self.id_empresa, scope, origin, actor, duracion, id_empresa_hija=id_empresa_hija
+        )
+
+    # ── Empresas de tus clientes (servicio SaaS) ─────────────────────────────
+
+    def crear_empresa_hija(
+        self,
+        id_empresa_hija: str,
+        cuit: str,
+        razon_social: str,
+        cond_iva: int | None = None,
+        inicio_actividades: str | None = None,
+    ) -> dict:
+        """Da de alta la empresa de un cliente. Si ya es un cliente tuyo, la devuelve igual. Si el id
+        es de otra empresa, lanza un ``NanoFacturaError`` con ``code`` ``COMPANY_ID_UNAVAILABLE``: ver
+        ``dar_de_alta_cliente()``.
+
+        https://nanofactura.com/devs/api/empresas-de-clientes#alta
+        """
+        body = {"companyId": id_empresa_hija, "cuit": cuit, "razonSocial": razon_social}
+        if cond_iva is not None:
+            body["condIVA"] = cond_iva
+        if inicio_actividades is not None:
+            body["inicioActividades"] = inicio_actividades
+        return self._request("POST", "/companies", body=body)
+
+    def dar_de_alta_cliente(
+        self,
+        marca: str,
+        id_cliente: str | int,
+        cuit: str,
+        razon_social: str,
+        cond_iva: int | None = None,
+        inicio_actividades: str | None = None,
+        intentos: int = 5,
+    ) -> dict:
+        """El alta con el id recomendado: prueba ``id_empresa_hija(marca, id_cliente, intento)`` desde
+        el primer intento hasta que uno esté libre. Devuelve la empresa: guardá su ``companyId``.
+        """
+        for intento in range(1, intentos + 1):
+            try:
+                return self.crear_empresa_hija(
+                    id_empresa_hija(marca, id_cliente, intento), cuit, razon_social, cond_iva, inicio_actividades
+                )
+            except NanoFacturaError as exc:
+                if exc.code != "COMPANY_ID_UNAVAILABLE" or intento == intentos:
+                    raise
+        raise ValueError("intentos tiene que ser al menos 1.")
+
+    def consultar_cuit_cliente(self, cuit: str) -> dict:
+        """Lo que ARCA tiene de una CUIT, para precargar el alta: razón social, condición frente al IVA
+        e inicio de actividades.
+
+        https://nanofactura.com/devs/api/empresas-de-clientes#consultar-la-cuit-antes-del-alta
+        """
+        return self._request("POST", "/companies/lookup", body={"cuit": cuit})
+
+    def listar_empresas_hijas(self, filtros: dict[str, Any] | None = None) -> dict:
+        """Las empresas de tus clientes, de la última alta a la primera. Filtros: ``q`` (comienzo del
+        id o de la CUIT), ``deleted`` (``"true"`` o ``"false"``), ``limit`` y ``cursor``. Devuelve
+        ``{"results": [...], "nextCursor": ...}``.
+
+        https://nanofactura.com/devs/api/empresas-de-clientes#listado
+        """
+        return self._request("GET", "/companies", query=filtros or {})
+
+    def eliminar_empresa_hija(self, id_empresa_hija: str) -> dict:
+        """Elimina la empresa de un cliente, con sus comprobantes, certificados y puntos de venta. No
+        se puede deshacer: sus datos se borran del todo en ``purgeDate``.
+
+        https://nanofactura.com/devs/api/empresas-de-clientes#eliminación
+        """
+        return self._request("DELETE", f"/companies/{quote(id_empresa_hija, safe='')}")
 
     # ── Interno ──────────────────────────────────────────────────────────────
 
