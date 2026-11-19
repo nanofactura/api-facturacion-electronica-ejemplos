@@ -37,7 +37,7 @@ def crear_token_brick(
     actor: str,
     duracion: int = 600,
     ahora: int | None = None,
-    id_empresa_hija: str | None = None,
+    id_empresa_administrada: str | None = None,
 ) -> str:
     """Firma el token.
 
@@ -48,7 +48,7 @@ def crear_token_brick(
     :param actor: tu referencia al usuario que opera. Queda en la bitácora.
     :param duracion: segundos, hasta 900.
     :param ahora: segundos desde 1970. Sólo para probar contra el vector de prueba.
-    :param id_empresa_hija: sólo para el brick de alta: el id de la empresa de tu cliente.
+    :param id_empresa_administrada: sólo para el brick de alta: el id de la empresa administrada.
     """
     if not api_key or not id_empresa:
         raise ValueError("Faltan la API key o el id de la empresa.")
@@ -60,14 +60,14 @@ def crear_token_brick(
         raise ValueError("Falta actor: tu referencia al usuario que opera.")
     if not 1 <= duracion <= 900:
         raise ValueError("La duración va de 1 a 900 segundos.")
-    if id_empresa_hija is not None and (id_empresa_hija == id_empresa or not _ID_EMPRESA.fullmatch(id_empresa_hija)):
-        raise ValueError("id_empresa_hija tiene de 4 a 20 letras minúsculas, números o guiones, y no es tu empresa.")
+    if id_empresa_administrada is not None and (id_empresa_administrada == id_empresa or not _ID_EMPRESA.fullmatch(id_empresa_administrada)):
+        raise ValueError("id_empresa_administrada tiene de 4 a 20 letras minúsculas, números o guiones, y no es tu empresa.")
 
     ahora = int(time.time()) if ahora is None else ahora
     header = {"alg": "HS256", "typ": "JWT"}
     payload = {
         "company": id_empresa,
-        **({"child": id_empresa_hija} if id_empresa_hija else {}),
+        **({"child": id_empresa_administrada} if id_empresa_administrada else {}),
         "scope": list(scope),
         "iat": ahora,
         "exp": ahora + duracion,
@@ -79,9 +79,9 @@ def crear_token_brick(
     return f"{entrada}.{_base64url(firma)}"
 
 
-def id_empresa_hija(marca: str, id_cliente: str | int, intento: int = 1) -> str:
+def id_empresa_administrada(marca: str, id_cliente: str | int, intento: int = 1) -> str:
     """El id recomendado para la empresa de un cliente: tu marca y tu número de cliente, con un sufijo
-    desde el segundo intento. ``id_empresa_hija("Acme", 4821)`` es ``acme-4821``; con ``intento`` 2,
+    desde el segundo intento. ``id_empresa_administrada("Acme", 4821)`` es ``acme-4821``; con ``intento`` 2,
     ``acme-4821-2``.
 
     Pasa a minúsculas, saca acentos y lo que no vale, y recorta la marca para que entre en 20 caracteres.
@@ -107,7 +107,7 @@ def id_empresa_hija(marca: str, id_cliente: str | int, intento: int = 1) -> str:
     marca_corta = limpiar(marca)[:lugar_para_la_marca].rstrip("-")
     if not marca_corta:
         raise ValueError("Falta la marca.")
-    id_hija = f"{marca_corta}-{cliente}{sufijo}"
-    if not _ID_EMPRESA.fullmatch(id_hija):
-        raise ValueError(f"{id_hija} no es un id válido: tiene de 4 a 20 letras minúsculas, números o guiones.")
-    return id_hija
+    id_administrada = f"{marca_corta}-{cliente}{sufijo}"
+    if not _ID_EMPRESA.fullmatch(id_administrada):
+        raise ValueError(f"{id_administrada} no es un id válido: tiene de 4 a 20 letras minúsculas, números o guiones.")
+    return id_administrada

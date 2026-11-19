@@ -19,7 +19,7 @@ const ID_EMPRESA = /^[a-z0-9-]{4,20}$/
  * @param {string} opciones.origin     El origen exacto de tu página: `https://app.tusistema.com`.
  * @param {string} opciones.actor      Tu referencia al usuario que opera. Queda en la bitácora.
  * @param {number} [opciones.duracion] Segundos, hasta 900. Por defecto 600.
- * @param {string} [opciones.idEmpresaHija] Sólo para el brick de alta: el id de la empresa de tu cliente.
+ * @param {string} [opciones.idEmpresaAdministrada] Sólo para el brick de alta: el id de la empresa administrada.
  * @param {number} [opciones.ahora]    Segundos desde 1970. Sólo para probar contra el vector de prueba.
  */
 export function crearTokenBrick({
@@ -29,7 +29,7 @@ export function crearTokenBrick({
 	origin,
 	actor,
 	duracion = 600,
-	idEmpresaHija,
+	idEmpresaAdministrada,
 	ahora = Math.floor(Date.now() / 1000),
 }) {
 	if (!apiKey) throw new Error('Falta la API key.')
@@ -47,12 +47,12 @@ export function crearTokenBrick({
 
 	const base64url = (texto) => Buffer.from(texto).toString('base64url')
 	const header = { alg: 'HS256', typ: 'JWT' }
-	if (idEmpresaHija !== undefined && (idEmpresaHija === idEmpresa || !ID_EMPRESA.test(idEmpresaHija))) {
-		throw new Error('idEmpresaHija tiene de 4 a 20 letras minúsculas, números o guiones, y no es tu empresa.')
+	if (idEmpresaAdministrada !== undefined && (idEmpresaAdministrada === idEmpresa || !ID_EMPRESA.test(idEmpresaAdministrada))) {
+		throw new Error('idEmpresaAdministrada tiene de 4 a 20 letras minúsculas, números o guiones, y no es tu empresa.')
 	}
 	const payload = {
 		company: idEmpresa,
-		...(idEmpresaHija ? { child: idEmpresaHija } : {}),
+		...(idEmpresaAdministrada ? { child: idEmpresaAdministrada } : {}),
 		scope,
 		iat: ahora,
 		exp: ahora + duracion,
@@ -65,7 +65,7 @@ export function crearTokenBrick({
 
 /**
  * El id recomendado para la empresa de un cliente: tu marca y tu número de cliente, con un sufijo desde el
- * segundo intento. `idEmpresaHija('Acme', 4821)` es `acme-4821`; con `intento` 2, `acme-4821-2`.
+ * segundo intento. `idEmpresaAdministrada('Acme', 4821)` es `acme-4821`; con `intento` 2, `acme-4821-2`.
  *
  * Pasa a minúsculas, saca acentos y lo que no vale, y recorta la marca para que entre en 20 caracteres.
  * El id es único en todo NanoFactura: si el alta responde `COMPANY_ID_UNAVAILABLE`, probá el intento
@@ -77,7 +77,7 @@ export function crearTokenBrick({
  * @param {string|number} idCliente  Tu número de cliente. Si no entra, como un UUID, usá un correlativo.
  * @param {number} [intento]         Desde 1.
  */
-export function idEmpresaHija(marca, idCliente, intento = 1) {
+export function idEmpresaAdministrada(marca, idCliente, intento = 1) {
 	const limpiar = (texto) =>
 		String(texto ?? '')
 			.normalize('NFD')

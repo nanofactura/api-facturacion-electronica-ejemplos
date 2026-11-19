@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { NanoFacturaError } from './errors.js'
-import { crearTokenBrick, idEmpresaHija } from './bricks.js'
+import { crearTokenBrick, idEmpresaAdministrada } from './bricks.js'
 
 /**
  * Cliente de la API de facturación electrónica de NanoFactura.
@@ -215,11 +215,11 @@ export class NanoFactura {
 	 * @param {number} [opciones.duracion] Segundos, hasta 900. Por defecto 600.
 	 * @see https://nanofactura.com/devs/bricks/token
 	 */
-	crearTokenBrick({ scope, origin, actor, duracion, idEmpresaHija }) {
-		return crearTokenBrick({ apiKey: this.apiKey, idEmpresa: this.idEmpresa, scope, origin, actor, duracion, idEmpresaHija })
+	crearTokenBrick({ scope, origin, actor, duracion, idEmpresaAdministrada }) {
+		return crearTokenBrick({ apiKey: this.apiKey, idEmpresa: this.idEmpresa, scope, origin, actor, duracion, idEmpresaAdministrada })
 	}
 
-	// ── Empresas de tus clientes (servicio SaaS) ──────────────────────────────
+	// ── Empresas administradas (NanoFactura para plataformas) ─────────────────
 
 	/**
 	 * Da de alta la empresa de un cliente. Si ya es un cliente tuyo, la devuelve igual. Si el id es de
@@ -227,21 +227,21 @@ export class NanoFactura {
 	 *
 	 * @see https://nanofactura.com/devs/api/empresas-de-clientes#alta
 	 */
-	async crearEmpresaHija({ idEmpresaHija, cuit, razonSocial, condIVA, inicioActividades }) {
+	async crearEmpresaAdministrada({ idEmpresaAdministrada, cuit, razonSocial, condIVA, inicioActividades }) {
 		return this.#request('POST', '/companies', {
-			body: { companyId: idEmpresaHija, cuit, razonSocial, condIVA, inicioActividades },
+			body: { companyId: idEmpresaAdministrada, cuit, razonSocial, condIVA, inicioActividades },
 		})
 	}
 
 	/**
-	 * El alta con el id recomendado: prueba `idEmpresaHija(marca, idCliente, intento)` desde el primer
+	 * El alta con el id recomendado: prueba `idEmpresaAdministrada(marca, idCliente, intento)` desde el primer
 	 * intento hasta que uno esté libre. Devuelve la empresa: guardá su `companyId`.
 	 */
 	async darDeAltaCliente({ marca, idCliente, cuit, razonSocial, condIVA, inicioActividades, intentos = 5 }) {
 		for (let intento = 1; intento <= intentos; intento++) {
 			try {
-				return await this.crearEmpresaHija({
-					idEmpresaHija: idEmpresaHija(marca, idCliente, intento),
+				return await this.crearEmpresaAdministrada({
+					idEmpresaAdministrada: idEmpresaAdministrada(marca, idCliente, intento),
 					cuit,
 					razonSocial,
 					condIVA,
@@ -269,7 +269,7 @@ export class NanoFactura {
 	 *
 	 * @see https://nanofactura.com/devs/api/empresas-de-clientes#listado
 	 */
-	async listarEmpresasHijas(filtros = {}) {
+	async listarEmpresasAdministradas(filtros = {}) {
 		return this.#request('GET', '/companies', { query: filtros })
 	}
 
@@ -279,8 +279,8 @@ export class NanoFactura {
 	 *
 	 * @see https://nanofactura.com/devs/api/empresas-de-clientes#eliminación
 	 */
-	async eliminarEmpresaHija(idEmpresaHija) {
-		return this.#request('DELETE', `/companies/${encodeURIComponent(idEmpresaHija)}`)
+	async eliminarEmpresaAdministrada(idEmpresaAdministrada) {
+		return this.#request('DELETE', `/companies/${encodeURIComponent(idEmpresaAdministrada)}`)
 	}
 
 	// ── Interno ───────────────────────────────────────────────────────────────

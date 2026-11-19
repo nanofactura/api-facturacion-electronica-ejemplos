@@ -158,7 +158,7 @@ Está en los ejemplos `03` (A) y `04` (B).
 
 ## Empresas de tus clientes
 
-Si tu sistema factura por tus clientes y tenés el servicio SaaS, das de alta una empresa por cliente con tu API key y la operás con esa misma API key, cambiando el id de empresa. El id es único en todo NanoFactura: `idEmpresaHija(marca, idCliente, intento)` arma el recomendado (`acme-4821`, `acme-4821-2`…) y `darDeAltaCliente()` prueba hasta que uno esté libre. Guardá el `companyId` que quedó.
+Si tu sistema factura por tus clientes y tenés NanoFactura para plataformas, das de alta una empresa por cliente con tu API key y la operás con esa misma API key, cambiando el id de empresa. El id es único en todo NanoFactura: `idEmpresaAdministrada(marca, idCliente, intento)` arma el recomendado (`acme-4821`, `acme-4821-2`…) y `darDeAltaCliente()` prueba hasta que uno esté libre. Guardá el `companyId` que quedó.
 
 ```js
 const empresa = await nanofactura.darDeAltaCliente({ marca: 'acme', idCliente: 4821, cuit: '30712345671', razonSocial: 'Cliente Uno SA' })

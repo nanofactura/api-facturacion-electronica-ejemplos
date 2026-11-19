@@ -100,8 +100,8 @@ permisos y copiar el código, está la [demo en vivo](https://nanofactura.com/de
 
 ## Alta de empresas de clientes
 
-Con el servicio SaaS, `<nanofactura-company-onboarding>` da de alta la empresa de un cliente y lo guía
-hasta dejarla lista. El token se firma igual, con el id del cliente en `child` (`idEmpresaHija` en
+Con NanoFactura para plataformas, `<nanofactura-company-onboarding>` da de alta la empresa de un cliente y lo guía
+hasta dejarla lista. El token se firma igual, con el id del cliente en `child` (`idEmpresaAdministrada` en
 `crearTokenBrick`) y los scopes de uno de sus dos modos. Si el id no se puede usar, el brick emite
-`COMPANY_ID_UNAVAILABLE`: guardá el intento siguiente de `idEmpresaHija()` y montalo otra vez. Ver
+`COMPANY_ID_UNAVAILABLE`: guardá el intento siguiente de `idEmpresaAdministrada()` y montalo otra vez. Ver
 [Alta de empresas](https://nanofactura.com/devs/bricks/alta-de-empresas).

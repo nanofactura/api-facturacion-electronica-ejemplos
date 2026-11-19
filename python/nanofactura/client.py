@@ -14,7 +14,7 @@ from urllib.parse import quote
 
 import requests
 
-from .bricks import crear_token_brick, id_empresa_hija
+from .bricks import crear_token_brick, id_empresa_administrada
 from .errors import NanoFacturaError
 
 
@@ -221,23 +221,23 @@ class NanoFactura:
     # ── Bricks ───────────────────────────────────────────────────────────────
 
     def crear_token_brick(
-        self, scope: list[str], origin: str, actor: str, duracion: int = 600, id_empresa_hija: str | None = None
+        self, scope: list[str], origin: str, actor: str, duracion: int = 600, id_empresa_administrada: str | None = None
     ) -> str:
         """El token de NanoFactura Bricks para esta empresa, firmado con la API key de este cliente,
-        que tiene que ser apta para Bricks. No llama a la API. ``id_empresa_hija`` es sólo para el brick
+        que tiene que ser apta para Bricks. No llama a la API. ``id_empresa_administrada`` es sólo para el brick
         de alta.
 
         https://nanofactura.com/devs/bricks/token
         """
         return crear_token_brick(
-            self.api_key, self.id_empresa, scope, origin, actor, duracion, id_empresa_hija=id_empresa_hija
+            self.api_key, self.id_empresa, scope, origin, actor, duracion, id_empresa_administrada=id_empresa_administrada
         )
 
-    # ── Empresas de tus clientes (servicio SaaS) ─────────────────────────────
+    # ── Empresas administradas (NanoFactura para plataformas) ────────────────
 
-    def crear_empresa_hija(
+    def crear_empresa_administrada(
         self,
-        id_empresa_hija: str,
+        id_empresa_administrada: str,
         cuit: str,
         razon_social: str,
         cond_iva: int | None = None,
@@ -249,7 +249,7 @@ class NanoFactura:
 
         https://nanofactura.com/devs/api/empresas-de-clientes#alta
         """
-        body = {"companyId": id_empresa_hija, "cuit": cuit, "razonSocial": razon_social}
+        body = {"companyId": id_empresa_administrada, "cuit": cuit, "razonSocial": razon_social}
         if cond_iva is not None:
             body["condIVA"] = cond_iva
         if inicio_actividades is not None:
@@ -266,13 +266,13 @@ class NanoFactura:
         inicio_actividades: str | None = None,
         intentos: int = 5,
     ) -> dict:
-        """El alta con el id recomendado: prueba ``id_empresa_hija(marca, id_cliente, intento)`` desde
+        """El alta con el id recomendado: prueba ``id_empresa_administrada(marca, id_cliente, intento)`` desde
         el primer intento hasta que uno esté libre. Devuelve la empresa: guardá su ``companyId``.
         """
         for intento in range(1, intentos + 1):
             try:
-                return self.crear_empresa_hija(
-                    id_empresa_hija(marca, id_cliente, intento), cuit, razon_social, cond_iva, inicio_actividades
+                return self.crear_empresa_administrada(
+                    id_empresa_administrada(marca, id_cliente, intento), cuit, razon_social, cond_iva, inicio_actividades
                 )
             except NanoFacturaError as exc:
                 if exc.code != "COMPANY_ID_UNAVAILABLE" or intento == intentos:
@@ -287,7 +287,7 @@ class NanoFactura:
         """
         return self._request("POST", "/companies/lookup", body={"cuit": cuit})
 
-    def listar_empresas_hijas(self, filtros: dict[str, Any] | None = None) -> dict:
+    def listar_empresas_administradas(self, filtros: dict[str, Any] | None = None) -> dict:
         """Las empresas de tus clientes, de la última alta a la primera. Filtros: ``q`` (comienzo del
         id o de la CUIT), ``deleted`` (``"true"`` o ``"false"``), ``limit`` y ``cursor``. Devuelve
         ``{"results": [...], "nextCursor": ...}``.
@@ -296,13 +296,13 @@ class NanoFactura:
         """
         return self._request("GET", "/companies", query=filtros or {})
 
-    def eliminar_empresa_hija(self, id_empresa_hija: str) -> dict:
+    def eliminar_empresa_administrada(self, id_empresa_administrada: str) -> dict:
         """Elimina la empresa de un cliente, con sus comprobantes, certificados y puntos de venta. No
         se puede deshacer: sus datos se borran del todo en ``purgeDate``.
 
         https://nanofactura.com/devs/api/empresas-de-clientes#eliminación
         """
-        return self._request("DELETE", f"/companies/{quote(id_empresa_hija, safe='')}")
+        return self._request("DELETE", f"/companies/{quote(id_empresa_administrada, safe='')}")
 
     # ── Interno ──────────────────────────────────────────────────────────────
 

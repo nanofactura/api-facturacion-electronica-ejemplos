@@ -268,7 +268,7 @@ final class Client
      * @param string $actor  Tu referencia al usuario que opera. Queda en la bitácora.
      * @param int $duracion  Segundos, hasta 900.
      * @param int|null $ahora  Segundos desde 1970. Sólo para probar contra el vector de prueba.
-     * @param string|null $idEmpresaHija  Sólo para el brick de alta: el id de la empresa de tu cliente.
+     * @param string|null $idEmpresaAdministrada  Sólo para el brick de alta: el id de la empresa administrada.
      *
      * @see https://nanofactura.com/devs/bricks/token
      */
@@ -278,7 +278,7 @@ final class Client
         string $actor,
         int $duracion = 600,
         ?int $ahora = null,
-        ?string $idEmpresaHija = null,
+        ?string $idEmpresaAdministrada = null,
     ): string {
         if ($scope === [] || count($scope) > 8 || count(array_unique($scope)) !== count($scope)) {
             throw new \InvalidArgumentException('scope tiene que tener entre 1 y 8 scopes, sin repetir.');
@@ -292,15 +292,15 @@ final class Client
         if ($duracion < 1 || $duracion > 900) {
             throw new \InvalidArgumentException('La duración va de 1 a 900 segundos.');
         }
-        if ($idEmpresaHija !== null && ($idEmpresaHija === $this->idEmpresa || !preg_match(self::ID_EMPRESA, $idEmpresaHija))) {
-            throw new \InvalidArgumentException('idEmpresaHija tiene de 4 a 20 letras minúsculas, números o guiones, y no es tu empresa.');
+        if ($idEmpresaAdministrada !== null && ($idEmpresaAdministrada === $this->idEmpresa || !preg_match(self::ID_EMPRESA, $idEmpresaAdministrada))) {
+            throw new \InvalidArgumentException('idEmpresaAdministrada tiene de 4 a 20 letras minúsculas, números o guiones, y no es tu empresa.');
         }
 
         $ahora ??= time();
         $header = ['alg' => 'HS256', 'typ' => 'JWT'];
         $payload = [
             'company' => $this->idEmpresa,
-            ...($idEmpresaHija !== null ? ['child' => $idEmpresaHija] : []),
+            ...($idEmpresaAdministrada !== null ? ['child' => $idEmpresaAdministrada] : []),
             'scope' => array_values($scope),
             'iat' => $ahora,
             'exp' => $ahora + $duracion,
@@ -319,14 +319,14 @@ final class Client
         return rtrim(strtr(base64_encode($datos), '+/', '-_'), '=');
     }
 
-    // ── Empresas de tus clientes (servicio SaaS) ─────────────────────────────
+    // ── Empresas administradas (NanoFactura para plataformas) ────────────────
 
     /** Las reglas del id de una empresa: de 4 a 20 letras minúsculas, números o guiones. */
     private const ID_EMPRESA = '/^[a-z0-9-]{4,20}$/';
 
     /**
      * El id recomendado para la empresa de un cliente: tu marca y tu número de cliente, con un sufijo desde
-     * el segundo intento. idEmpresaHija('Acme', 4821) es `acme-4821`; con intento 2, `acme-4821-2`.
+     * el segundo intento. idEmpresaAdministrada('Acme', 4821) es `acme-4821`; con intento 2, `acme-4821-2`.
      *
      * Pasa a minúsculas, saca acentos y lo que no vale, y recorta la marca para que entre en 20 caracteres.
      * El id es único en todo NanoFactura: si el alta responde COMPANY_ID_UNAVAILABLE, probá el intento
@@ -334,7 +334,7 @@ final class Client
      *
      * @see https://nanofactura.com/devs/api/empresas-de-clientes#el-id-de-cada-cliente
      */
-    public static function idEmpresaHija(string $marca, string|int $idCliente, int $intento = 1): string
+    public static function idEmpresaAdministrada(string $marca, string|int $idCliente, int $intento = 1): string
     {
         $limpiar = static function (string $texto): string {
             // Sin acentos, como en los otros lenguajes: con intl, separando las marcas; sin intl, las del
@@ -377,10 +377,10 @@ final class Client
      *
      * @see https://nanofactura.com/devs/api/empresas-de-clientes#alta
      */
-    public function crearEmpresaHija(string $idEmpresaHija, string $cuit, string $razonSocial, ?int $condIVA = null, ?string $inicioActividades = null): array
+    public function crearEmpresaAdministrada(string $idEmpresaAdministrada, string $cuit, string $razonSocial, ?int $condIVA = null, ?string $inicioActividades = null): array
     {
         return $this->request('POST', '/companies', [
-            'companyId' => $idEmpresaHija,
+            'companyId' => $idEmpresaAdministrada,
             'cuit' => $cuit,
             'razonSocial' => $razonSocial,
             'condIVA' => $condIVA,
@@ -389,14 +389,14 @@ final class Client
     }
 
     /**
-     * El alta con el id recomendado: prueba idEmpresaHija($marca, $idCliente, $intento) desde el primer
+     * El alta con el id recomendado: prueba idEmpresaAdministrada($marca, $idCliente, $intento) desde el primer
      * intento hasta que uno esté libre. Devuelve la empresa: guardá su `companyId`.
      */
     public function darDeAltaCliente(string $marca, string|int $idCliente, string $cuit, string $razonSocial, ?int $condIVA = null, ?string $inicioActividades = null, int $intentos = 5): array
     {
         for ($intento = 1; ; $intento++) {
             try {
-                return $this->crearEmpresaHija(self::idEmpresaHija($marca, $idCliente, $intento), $cuit, $razonSocial, $condIVA, $inicioActividades);
+                return $this->crearEmpresaAdministrada(self::idEmpresaAdministrada($marca, $idCliente, $intento), $cuit, $razonSocial, $condIVA, $inicioActividades);
             } catch (ApiException $e) {
                 if ($e->errorCode !== 'COMPANY_ID_UNAVAILABLE' || $intento >= $intentos) {
                     throw $e;
@@ -422,7 +422,7 @@ final class Client
      *
      * @see https://nanofactura.com/devs/api/empresas-de-clientes#listado
      */
-    public function listarEmpresasHijas(array $filtros = []): array
+    public function listarEmpresasAdministradas(array $filtros = []): array
     {
         return $this->request('GET', '/companies', query: $filtros);
     }
@@ -433,9 +433,9 @@ final class Client
      *
      * @see https://nanofactura.com/devs/api/empresas-de-clientes#eliminación
      */
-    public function eliminarEmpresaHija(string $idEmpresaHija): array
+    public function eliminarEmpresaAdministrada(string $idEmpresaAdministrada): array
     {
-        return $this->request('DELETE', '/companies/' . rawurlencode($idEmpresaHija));
+        return $this->request('DELETE', '/companies/' . rawurlencode($idEmpresaAdministrada));
     }
 
     // ── Interno ──────────────────────────────────────────────────────────────
