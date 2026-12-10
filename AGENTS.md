@@ -105,6 +105,11 @@ consultar o `invoices:write` para además enviarlos por email y regenerar el PDF
 - **El endpoint exige la sesión del sistema** y decide qué empresa y qué scopes le tocan al usuario,
   rechaza si `Sec-Fetch-Site` no es `same-origin` y responde con `Cache-Control: no-store`. El `origin`
   sale de la configuración, nunca del header `Origin` del pedido.
+- **Qué usuario opera qué empresa, y con qué scopes, lo sabe el sistema, no la documentación.** Buscá en
+  el código qué empresas puede operar cada usuario y con qué rol, y proponé qué scopes firma cada rol; si
+  no está claro, preguntale. Con plataformas, si el id de la empresa llega en el pedido, verificá que el
+  usuario pueda operarla antes de firmar. En el ejemplo son `SCOPES` y `puedeOperarEmpresa`: la función
+  devuelve siempre `true`, y en el sistema del usuario hay que implementarla, no copiarla.
 - **Los eventos pasan por el navegador: no se guardan sin confirmar.** Con `nanofactura-ready` y
   `nanofactura-change`, el servidor confirma con la API (`GET /:id-empresa/api-keys/test` y
   `GET /:id-empresa/pos`) y recién ahí guarda si la empresa puede facturar en cada entorno y sus puntos

@@ -19,12 +19,33 @@ use NanoFactura\Client;
 
 const WEB = __DIR__ . '/../web';
 
-// Pedí sólo lo que la pantalla usa. Con `:read`, la sección se ve sin poder cambiarla.
-const SCOPE = ['issuer:write', 'certificates:write', 'points-of-sale:write'];
-// El brick de alta tiene dos modos fijos: éste, para quien configura, y ['setup:read'], para quien sólo mira.
-const SCOPE_ALTA = ['companies:write', 'issuer:write', 'certificates:write', 'points-of-sale:write'];
-// Con `invoices:read`, el brick de comprobantes muestra el envío por email y la regeneración del PDF deshabilitados.
-const SCOPE_COMPROBANTES = ['invoices:write'];
+// Qué puede hacer cada usuario en cada brick lo decide tu sistema: acá, por su rol. Pedí sólo lo que la pantalla
+// usa: con `:read`, la sección se ve sin poder cambiarla.
+const SCOPES = [
+    'administrador' => [
+        'configuracion' => ['issuer:write', 'certificates:write', 'points-of-sale:write'],
+        // El brick de alta tiene dos modos fijos: configurar la empresa, o sólo ver si está lista.
+        'alta' => ['companies:write', 'issuer:write', 'certificates:write', 'points-of-sale:write'],
+        'comprobantes' => ['invoices:write'],
+    ],
+    'lectura' => [
+        'configuracion' => ['issuer:read', 'certificates:read', 'points-of-sale:read'],
+        'alta' => ['setup:read'],
+        // El envío por email y la regeneración del PDF se ven deshabilitados.
+        'comprobantes' => ['invoices:read'],
+    ],
+];
+
+/**
+ * ¿Este usuario puede operar esta empresa, la tuya o la de un cliente? Lo responden los datos de tu sistema: que
+ * el cliente sea suyo, o que trabaje en tu equipo. Tu API key firma para todas tus empresas, así que esta pregunta
+ * es lo único que impide abrir la de otro cliente cambiando el número en la dirección. Acá siempre puede: el
+ * usuario de ejemplo administra la plataforma.
+ */
+function puedeOperarEmpresa(array $sesion, string $idEmpresa): bool
+{
+    return true;
+}
 
 $sdkUrl = getenv('NANOFACTURA_BRICKS_URL') ?: 'https://nanofactura.com/bricks/sdk.js';
 // El origen de tu página. Se firma con éste, nunca con el header Origin del pedido.
@@ -63,9 +84,19 @@ function idDelCliente(string $cliente): string
     return Client::idEmpresaAdministrada(getenv('NANOFACTURA_ID_EMPRESA'), $cliente, $_SESSION['intentos'][$cliente] ?? 1);
 }
 
+/**
+ * Entrar a una página inicia la sesión del usuario de ejemplo. Sólo del ejemplo: ?rol=lectura o
+ * ?rol=administrador le cambia el rol, para ver cómo cambian los bricks con los scopes.
+ */
 function pagina(string $archivo, array $valores, string $sdkUrl): void
 {
     $_SESSION['usuario'] = 'usuario-1';
+    $rol = $_GET['rol'] ?? null;
+    if (is_string($rol) && array_key_exists($rol, SCOPES)) {
+        $_SESSION['rol'] = $rol;
+    }
+    $_SESSION['rol'] ??= 'administrador';
+    $valores['ROL'] = $_SESSION['rol'];
     $sdkOrigen = parse_url($sdkUrl, PHP_URL_SCHEME) . '://' . parse_url($sdkUrl, PHP_URL_HOST)
         . (parse_url($sdkUrl, PHP_URL_PORT) ? ':' . parse_url($sdkUrl, PHP_URL_PORT) : '');
     header('Content-Type: text/html; charset=utf-8');
@@ -139,30 +170,40 @@ if (($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') !== 'same-origin') {
     responder(403, ['error' => 'Origen no permitido']);
     return;
 }
-if (empty($_SESSION['usuario'])) {
+if (empty($_SESSION['usuario']) || empty($_SESSION['rol'])) {
     responder(401, ['error' => 'Sin sesión']);
     return;
 }
 
+// La empresa del pedido: la tuya, la de los comprobantes o la del cliente de la dirección.
+$empresa = match (true) {
+    $ruta === '/token-brick' => getenv('NANOFACTURA_ID_EMPRESA'),
+    $tokenDeComprobantes => empresaDeComprobantes($clienteDeComprobantes),
+    default => idDelCliente($cliente),
+};
+if (!puedeOperarEmpresa($_SESSION, $empresa)) {
+    responder(403, ['error' => 'Sin acceso a esta empresa']);
+    return;
+}
+$scopes = SCOPES[$_SESSION['rol']];
+
 if ($ruta === '/token-brick') {
-    // Acá va tu pregunta: ¿este usuario puede operar esta empresa?
-    $token = (new Client())->crearTokenBrick(SCOPE, $origen, $_SESSION['usuario']);
+    $token = (new Client())->crearTokenBrick($scopes['configuracion'], $origen, $_SESSION['usuario']);
     // El token no se loguea nunca.
     responder(200, ['token' => $token]);
     return;
 }
 
 if ($tokenDeComprobantes) {
-    // Acá va tu pregunta: ¿este usuario puede ver los comprobantes de esta empresa? La de un cliente va en
-    // `company` y se firma con tu API key, la de la administradora: `child` es sólo para el brick de alta.
-    $empresa = new Client(idEmpresa: empresaDeComprobantes($clienteDeComprobantes));
-    responder(200, ['token' => $empresa->crearTokenBrick(SCOPE_COMPROBANTES, $origen, $_SESSION['usuario'])]);
+    // La empresa de un cliente va en `company` y se firma con tu API key, la de la administradora: `child` es
+    // sólo para el brick de alta.
+    $nanofactura = new Client(idEmpresa: $empresa);
+    responder(200, ['token' => $nanofactura->crearTokenBrick($scopes['comprobantes'], $origen, $_SESSION['usuario'])]);
     return;
 }
 
-// Acá va tu pregunta: ¿este usuario puede configurar la facturación de este cliente?
 if ($accion === 'token-brick') {
-    $token = (new Client())->crearTokenBrick(SCOPE_ALTA, $origen, $_SESSION['usuario'], idEmpresaAdministrada: idDelCliente($cliente));
+    $token = (new Client())->crearTokenBrick($scopes['alta'], $origen, $_SESSION['usuario'], idEmpresaAdministrada: $empresa);
     responder(200, ['token' => $token]);
     return;
 }

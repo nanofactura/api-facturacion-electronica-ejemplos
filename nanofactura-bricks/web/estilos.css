@@ -30,14 +30,21 @@ body {
 	opacity: 0.75;
 }
 
-.barra a[aria-current='page'] {
+.barra a[aria-current='page'],
+.rol[data-rol='administrador'] a[href='?rol=administrador'],
+.rol[data-rol='lectura'] a[href='?rol=lectura'] {
 	opacity: 1;
 	text-decoration: underline;
 	text-underline-offset: 4px;
 }
 
-.entorno {
+/* El rol y el entorno van a la derecha de la barra: el rol empuja, el entorno lo sigue. */
+.rol {
 	margin-left: auto;
+	font-size: 14px;
+}
+
+.entorno {
 	padding: 2px 8px;
 	border-radius: 4px;
 	font-size: 13px;

@@ -18,6 +18,8 @@
 			<a href="/clientes/1001">Alta de clientes</a>
 			<a href="/comprobantes">Comprobantes</a>
 		</nav>
+		<!-- Sólo del ejemplo: el rol del usuario de ejemplo. El servidor firma los scopes de ese rol (SCOPES). -->
+		<span class="rol" data-rol="{{ROL}}">Usuario: <a href="?rol=administrador">administrador</a> · <a href="?rol=lectura">sólo lectura</a></span>
 		<!-- Sólo del ejemplo: contra qué ARCA opera tu API key (diagnostico.js). -->
 		<span id="entorno" class="entorno" hidden></span>
 	</header>
@@ -31,7 +33,9 @@
 		<!-- Sólo del ejemplo: diagnostico.js explica acá por qué el brick no aparece. -->
 		<div id="diagnostico" class="diagnostico" hidden></div>
 
-		<!-- El brick: datos fiscales, certificado y punto de venta. Pide el token con fetchToken (app.js). -->
+		<!-- El brick: datos fiscales, certificado y punto de venta. Pide el token con fetchToken (app.js). Muestra las
+		     secciones que habilita el scope del token. Con section="certificates" muestra sólo ésa, sin navegación, para
+		     cuando tu sistema ya tiene sus pestañas; tiene que estar en el scope. -->
 		<nanofactura-invoicing-settings id="facturacion" primary-color="#0a7d4f"></nanofactura-invoicing-settings>
 
 		<h2>Eventos</h2>

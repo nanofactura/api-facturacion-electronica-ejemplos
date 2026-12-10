@@ -59,9 +59,12 @@ Opcional, en el mismo `.env`:
 - **`web/app.js`**: `fetchToken`, que le pide el token a tu servidor, y los eventos. Con
   `setup.ready` en `true`, la empresa puede facturar por la API en ese entorno. Los eventos pasan por el
   navegador: para guardar lo que dicen, tu servidor lo confirma con la API.
-- **`POST /token-brick`** en el servidor de tu lenguaje: exige la sesión, firma y responde. El del alta es
-  `POST /clientes/:numero/token-brick`, y los de comprobantes, `POST /comprobantes/token-brick` y
-  `POST /clientes/:numero/comprobantes/token-brick`.
+- **`POST /token-brick`** en el servidor de tu lenguaje: exige la sesión, pregunta si el usuario puede operar
+  esa empresa, firma y responde. El del alta es `POST /clientes/:numero/token-brick`, y los de comprobantes,
+  `POST /comprobantes/token-brick` y `POST /clientes/:numero/comprobantes/token-brick`.
+- **`SCOPES`** y **`puedeOperarEmpresa`**, arriba de cada servidor: qué firma cada rol en cada brick, y la
+  pregunta que tu sistema responde con sus datos. En la barra de la página, «Usuario: sólo lectura» firma
+  los scopes `:read` y muestra cómo se ven los bricks sin escritura.
 - **`crearTokenBrick`**, en el cliente de cada lenguaje: `javascript/src/bricks.js`,
   `php/src/Client.php` y `python/nanofactura/bricks.py`.
 - **`web/configurar.html`** y **`web/diagnostico.js`** son sólo del ejemplo: dicen qué falta y contra qué ARCA
@@ -79,11 +82,14 @@ Lo que el ejemplo hace, y tu sistema también tiene que hacer:
 
 - [ ] **La API key, sólo en el servidor**, leída del entorno. El navegador recibe tokens cortos.
 - [ ] **`/token-brick` exige la sesión de tu sistema.** Acá es una cookie simulada (`HttpOnly;
-      SameSite=Lax`): entrar a la página es iniciar sesión. En tu sistema va además la pregunta «¿este
-      usuario puede operar esta empresa?».
+      SameSite=Lax`): entrar a la página es iniciar sesión.
+- [ ] **Pregunta si el usuario puede operar esa empresa** (`puedeOperarEmpresa`), y si no, `403`. Acá
+      siempre puede; en tu sistema lo responden tus datos. Con NanoFactura para plataformas tu API key firma
+      para todas tus empresas: sin esta pregunta, cambiar el número en la dirección abre la de otro cliente.
 - [ ] **Rechaza los pedidos de otros sitios**: si `Sec-Fetch-Site` no es `same-origin`, `403`.
 - [ ] **Responde con `Cache-Control: no-store`** y no loguea el token.
-- [ ] **Pide sólo las secciones que la pantalla usa**, con `:read` si sólo las muestra.
+- [ ] **Pide sólo las secciones que la pantalla usa**, con `:read` si sólo las muestra: acá, según el rol
+      del usuario (`SCOPES`).
 - [ ] **Firma con el `origin` de su configuración**, nunca con el header `Origin` del pedido.
 - [ ] **Pasa un `actor` opaco**: el id del usuario, no su email. Queda en la bitácora de cada cambio.
 - [ ] **La página sale con una CSP estricta**, que muestra que el brick no necesita más:
@@ -130,8 +136,8 @@ cuando el cliente confirma su CUIT en el brick.
 
 - **El id de la empresa del cliente lo arma tu servidor** con `idEmpresaAdministrada`: tu marca y el número
   del cliente. Acá la marca es el id de tu empresa, así que el del cliente 1001 es `mi-empresa-1001`.
-- **El token lleva ese id en `child`** (`idEmpresaAdministrada` en `crearTokenBrick`) y los scopes de quien
-  configura. Para quien sólo mira si está lista, `['setup:read']`.
+- **El token lleva ese id en `child`** (`idEmpresaAdministrada` en `crearTokenBrick`) y los scopes del rol:
+  los de quien configura o, con «sólo lectura», `['setup:read']`, que muestra si está lista.
 - **Si el id es de otra empresa**, el brick emite `COMPANY_ID_UNAVAILABLE`: `web/alta.js` le pide a tu
   servidor el siguiente (`POST /clientes/1001/siguiente-id`, que da `mi-empresa-1001-2`) y monta un brick
   nuevo. El ejemplo lo guarda en memoria; tu sistema lo guarda con el cliente.
@@ -146,8 +152,8 @@ Arriba del brick se elige de cuál; desde el alta, «Sus comprobantes» lleva a 
 
 - **La empresa va en `company`.** Para la tuya, su id; para la de un cliente, el de su empresa
   (`mi-empresa-1001`), firmado con tu misma API key. Sin `child`: es sólo para el brick de alta.
-- **El scope es `invoices:write`**: ver, bajar el PDF, exportar, reenviar por email y regenerar el PDF. Para
-  quien sólo consulta, `invoices:read`, y el envío y la regeneración se ven deshabilitados.
+- **El administrador firma `invoices:write`**: ver, bajar el PDF, exportar, reenviar por email y regenerar el
+  PDF. Con «sólo lectura», `invoices:read`, y el envío y la regeneración se ven deshabilitados.
 - **Lo que hace un cliente consume créditos de tu empresa**, como por API: bajar el PDF, enviarlo y
   regenerarlo. Sin créditos, el brick emite `INSUFFICIENT_CREDITS`.
 - **Si el cliente todavía no tiene empresa**, el token se rechaza con `TOKEN_INVALID`: primero va el alta.

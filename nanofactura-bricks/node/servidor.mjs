@@ -29,12 +29,32 @@ const SDK_URL = process.env.NANOFACTURA_BRICKS_URL || 'https://nanofactura.com/b
 // El origen de tu página. Se firma con éste, nunca con el header Origin del pedido.
 const ORIGEN = process.env.NANOFACTURA_ORIGEN_WEB || 'http://localhost:3000'
 
-// Pedí sólo lo que la pantalla usa. Con `:read`, la sección se ve sin poder cambiarla.
-const SCOPE = ['issuer:write', 'certificates:write', 'points-of-sale:write']
-// El brick de alta tiene dos modos fijos: éste, para quien configura, y ['setup:read'], para quien sólo mira.
-const SCOPE_ALTA = ['companies:write', 'issuer:write', 'certificates:write', 'points-of-sale:write']
-// Con `invoices:read`, el brick de comprobantes muestra el envío por email y la regeneración del PDF deshabilitados.
-const SCOPE_COMPROBANTES = ['invoices:write']
+// Qué puede hacer cada usuario en cada brick lo decide tu sistema: acá, por su rol. Pedí sólo lo que la pantalla
+// usa: con `:read`, la sección se ve sin poder cambiarla.
+const SCOPES = {
+	administrador: {
+		configuracion: ['issuer:write', 'certificates:write', 'points-of-sale:write'],
+		// El brick de alta tiene dos modos fijos: configurar la empresa, o sólo ver si está lista.
+		alta: ['companies:write', 'issuer:write', 'certificates:write', 'points-of-sale:write'],
+		comprobantes: ['invoices:write'],
+	},
+	lectura: {
+		configuracion: ['issuer:read', 'certificates:read', 'points-of-sale:read'],
+		alta: ['setup:read'],
+		// El envío por email y la regeneración del PDF se ven deshabilitados.
+		comprobantes: ['invoices:read'],
+	},
+}
+
+/**
+ * ¿Este usuario puede operar esta empresa, la tuya o la de un cliente? Lo responden los datos de tu sistema: que
+ * el cliente sea suyo, o que trabaje en tu equipo. Tu API key firma para todas tus empresas, así que esta pregunta
+ * es lo único que impide abrir la de otro cliente cambiando el número en la dirección. Acá siempre puede: el
+ * usuario de ejemplo administra la plataforma.
+ */
+function puedeOperarEmpresa(sesion, idEmpresa) {
+	return true
+}
 
 // Lo que falta en el .env. Mientras falte algo, las páginas muestran los pasos (web/configurar.html).
 function problemaDeConfiguracion() {
@@ -56,13 +76,15 @@ const CSP = [
 	"base-uri 'none'",
 ].join('; ')
 
-// La sesión de tu sistema, simulada: entrar a la página es iniciar sesión como un usuario de ejemplo.
+// La sesión de tu sistema, simulada: entrar a una página inicia sesión como un usuario de ejemplo, si no había una.
 const sesiones = new Map()
 
-function sesionDe(req) {
+function idDeSesion(req) {
 	const cookie = /(?:^|;\s*)sesion=([a-f0-9]+)/.exec(req.headers.cookie || '')
-	return cookie ? sesiones.get(cookie[1]) : undefined
+	return cookie && sesiones.has(cookie[1]) ? cookie[1] : undefined
 }
+
+const sesionDe = (req) => sesiones.get(idDeSesion(req))
 
 // El id en NanoFactura de cada cliente de tu sistema: tu marca (acá, el id de tu empresa) y su número, con un
 // sufijo desde el segundo intento. Tu sistema lo guarda con el cliente; acá, en memoria.
@@ -80,12 +102,18 @@ const ARCHIVOS = {
 const escaparHtml = (texto) =>
 	String(texto).replace(/[&<>"']/g, (caracter) => `&#${caracter.charCodeAt(0)};`)
 
-// Entrar a una página es iniciar sesión como un usuario de ejemplo.
-async function pagina(res, archivo, valores) {
-	const id = randomBytes(16).toString('hex')
-	sesiones.set(id, { usuario: 'usuario-1' })
+// Entrar a una página inicia la sesión del usuario de ejemplo. Sólo del ejemplo: ?rol=lectura o
+// ?rol=administrador le cambia el rol, para ver cómo cambian los bricks con los scopes.
+async function pagina(req, res, archivo, valores) {
+	const id = idDeSesion(req) ?? randomBytes(16).toString('hex')
+	const sesion = sesiones.get(id) ?? { usuario: 'usuario-1', rol: 'administrador' }
+	const rol = new URL(req.url, ORIGEN).searchParams.get('rol')
+	if (Object.hasOwn(SCOPES, rol ?? '')) sesion.rol = rol
+	sesiones.set(id, sesion)
 	let html = await readFile(path.join(WEB, archivo), 'utf8')
-	for (const [clave, valor] of Object.entries(valores)) html = html.replaceAll(`{{${clave}}}`, escaparHtml(valor))
+	for (const [clave, valor] of Object.entries({ ...valores, ROL: sesion.rol })) {
+		html = html.replaceAll(`{{${clave}}}`, escaparHtml(valor))
+	}
 	res.writeHead(200, {
 		'content-type': 'text/html; charset=utf-8',
 		'content-security-policy': CSP,
@@ -104,16 +132,16 @@ async function atender(req, res) {
 	const empresaDeComprobantes = () => (comprobantes[1] ? idDelCliente(comprobantes[1]) : ID_EMPRESA)
 	const esPagina = pathname === '/' || (cliente && !accion) || (comprobantes && !comprobantes[2])
 
-	if (req.method === 'GET' && PROBLEMA && esPagina) return pagina(res, 'configurar.html', { PROBLEMA })
+	if (req.method === 'GET' && PROBLEMA && esPagina) return pagina(req, res, 'configurar.html', { PROBLEMA })
 
-	if (req.method === 'GET' && pathname === '/') return pagina(res, 'index.html', { SDK_URL })
+	if (req.method === 'GET' && pathname === '/') return pagina(req, res, 'index.html', { SDK_URL })
 
 	if (req.method === 'GET' && cliente && !accion) {
-		return pagina(res, 'alta.html', { SDK_URL, CLIENTE: cliente, ID_EMPRESA_ADMINISTRADA: idDelCliente(cliente) })
+		return pagina(req, res, 'alta.html', { SDK_URL, CLIENTE: cliente, ID_EMPRESA_ADMINISTRADA: idDelCliente(cliente) })
 	}
 
 	if (req.method === 'GET' && comprobantes && !comprobantes[2]) {
-		return pagina(res, 'comprobantes.html', { SDK_URL, ID_EMPRESA_COMPROBANTES: empresaDeComprobantes() })
+		return pagina(req, res, 'comprobantes.html', { SDK_URL, ID_EMPRESA_COMPROBANTES: empresaDeComprobantes() })
 	}
 
 	if (req.method === 'GET' && ARCHIVOS[pathname]) {
@@ -130,33 +158,42 @@ async function atender(req, res) {
 	const sesion = sesionDe(req)
 	if (!sesion) return responder(res, 401, { error: 'Sin sesión' })
 
+	// La empresa del pedido: la tuya, la de los comprobantes o la del cliente de la dirección.
+	const empresa = pathname === '/token-brick' ? ID_EMPRESA : comprobantes ? empresaDeComprobantes() : idDelCliente(cliente)
+	if (!puedeOperarEmpresa(sesion, empresa)) return responder(res, 403, { error: 'Sin acceso a esta empresa' })
+	const scopes = SCOPES[sesion.rol]
+
 	if (pathname === '/token-brick') {
-		// Acá va tu pregunta: ¿este usuario puede operar esta empresa?
-		const token = crearTokenBrick({ apiKey: API_KEY, idEmpresa: ID_EMPRESA, scope: SCOPE, origin: ORIGEN, actor: sesion.usuario })
+		const token = crearTokenBrick({
+			apiKey: API_KEY,
+			idEmpresa: empresa,
+			scope: scopes.configuracion,
+			origin: ORIGEN,
+			actor: sesion.usuario,
+		})
 		// El token no se loguea nunca.
 		return responder(res, 200, { token })
 	}
 
 	if (comprobantes) {
-		// Acá va tu pregunta: ¿este usuario puede ver los comprobantes de esta empresa? La de un cliente va en
-		// `company` y se firma con tu API key, la de la administradora: `child` es sólo para el brick de alta.
+		// La empresa de un cliente va en `company` y se firma con tu API key, la de la administradora: `child` es
+		// sólo para el brick de alta.
 		const token = crearTokenBrick({
 			apiKey: API_KEY,
-			idEmpresa: empresaDeComprobantes(),
-			scope: SCOPE_COMPROBANTES,
+			idEmpresa: empresa,
+			scope: scopes.comprobantes,
 			origin: ORIGEN,
 			actor: sesion.usuario,
 		})
 		return responder(res, 200, { token })
 	}
 
-	// Acá va tu pregunta: ¿este usuario puede configurar la facturación de este cliente?
 	if (accion === 'token-brick') {
 		const token = crearTokenBrick({
 			apiKey: API_KEY,
 			idEmpresa: ID_EMPRESA,
-			idEmpresaAdministrada: idDelCliente(cliente),
-			scope: SCOPE_ALTA,
+			idEmpresaAdministrada: empresa,
+			scope: scopes.alta,
 			origin: ORIGEN,
 			actor: sesion.usuario,
 		})

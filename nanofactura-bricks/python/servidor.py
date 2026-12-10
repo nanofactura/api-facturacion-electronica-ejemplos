@@ -19,7 +19,7 @@ from html import escape
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 RAIZ = Path(__file__).resolve().parents[2]
 WEB = Path(__file__).resolve().parents[1] / "web"
@@ -59,13 +59,30 @@ SDK_URL = os.environ.get("NANOFACTURA_BRICKS_URL") or "https://nanofactura.com/b
 # El origen de tu página. Se firma con éste, nunca con el header Origin del pedido.
 ORIGEN = os.environ.get("NANOFACTURA_ORIGEN_WEB") or "http://localhost:3000"
 
-# Pedí sólo lo que la pantalla usa. Con `:read`, la sección se ve sin poder cambiarla.
-SCOPE = ["issuer:write", "certificates:write", "points-of-sale:write"]
-# El brick de alta tiene dos modos fijos: éste, para quien configura, y ["setup:read"], para quien sólo mira.
-SCOPE_ALTA = ["companies:write", "issuer:write", "certificates:write", "points-of-sale:write"]
-# Con `invoices:read`, el brick de comprobantes muestra el envío por email y la regeneración del PDF deshabilitados.
-SCOPE_COMPROBANTES = ["invoices:write"]
+# Qué puede hacer cada usuario en cada brick lo decide tu sistema: acá, por su rol. Pedí sólo lo que la pantalla
+# usa: con `:read`, la sección se ve sin poder cambiarla.
+SCOPES = {
+    "administrador": {
+        "configuracion": ["issuer:write", "certificates:write", "points-of-sale:write"],
+        # El brick de alta tiene dos modos fijos: configurar la empresa, o sólo ver si está lista.
+        "alta": ["companies:write", "issuer:write", "certificates:write", "points-of-sale:write"],
+        "comprobantes": ["invoices:write"],
+    },
+    "lectura": {
+        "configuracion": ["issuer:read", "certificates:read", "points-of-sale:read"],
+        "alta": ["setup:read"],
+        # El envío por email y la regeneración del PDF se ven deshabilitados.
+        "comprobantes": ["invoices:read"],
+    },
+}
 
+
+def puede_operar_empresa(sesion: dict, id_empresa: str) -> bool:
+    """¿Este usuario puede operar esta empresa, la tuya o la de un cliente? Lo responden los datos de tu sistema:
+    que el cliente sea suyo, o que trabaje en tu equipo. Tu API key firma para todas tus empresas, así que esta
+    pregunta es lo único que impide abrir la de otro cliente cambiando el número en la dirección. Acá siempre
+    puede: el usuario de ejemplo administra la plataforma."""
+    return True
 
 
 def _problema_de_configuracion() -> str | None:
@@ -100,7 +117,7 @@ RUTA_CLIENTE = re.compile(r"/clientes/(\d{1,9})(?:/(token-brick|siguiente-id))?"
 # /comprobantes, los de tu empresa, y /clientes/1001/comprobantes, los de un cliente; /token-brick al final, su token.
 RUTA_COMPROBANTES = re.compile(r"(?:/clientes/(\d{1,9}))?/comprobantes(/token-brick)?")
 
-# La sesión de tu sistema, simulada: entrar a una página es iniciar sesión como un usuario de ejemplo.
+# La sesión de tu sistema, simulada: entrar a una página inicia sesión como un usuario de ejemplo, si no había una.
 sesiones: dict[str, dict] = {}
 
 # El id en NanoFactura de cada cliente de tu sistema: tu marca (acá, el id de tu empresa) y su número, con un
@@ -127,15 +144,24 @@ class Manejador(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(datos)
 
-    def _sesion(self) -> dict | None:
+    def _id_de_sesion(self) -> str | None:
         cookie = SimpleCookie(self.headers.get("Cookie", ""))
-        return sesiones.get(cookie["sesion"].value) if "sesion" in cookie else None
+        identificador = cookie["sesion"].value if "sesion" in cookie else None
+        return identificador if identificador in sesiones else None
+
+    def _sesion(self) -> dict | None:
+        return sesiones.get(self._id_de_sesion())
 
     def _pagina(self, archivo: str, valores: dict[str, str]) -> None:
-        identificador = secrets.token_hex(16)
-        sesiones[identificador] = {"usuario": "usuario-1"}
+        """Entrar a una página inicia la sesión del usuario de ejemplo. Sólo del ejemplo: ?rol=lectura o
+        ?rol=administrador le cambia el rol, para ver cómo cambian los bricks con los scopes."""
+        identificador = self._id_de_sesion() or secrets.token_hex(16)
+        sesion = sesiones.setdefault(identificador, {"usuario": "usuario-1", "rol": "administrador"})
+        rol = parse_qs(urlsplit(self.path).query).get("rol", [""])[0]
+        if rol in SCOPES:
+            sesion["rol"] = rol
         html = (WEB / archivo).read_text(encoding="utf-8")
-        for clave, valor in {"SDK_URL": SDK_URL, **valores}.items():
+        for clave, valor in {"SDK_URL": SDK_URL, "ROL": sesion["rol"], **valores}.items():
             html = html.replace("{{" + clave + "}}", escape(valor))
         datos = html.encode()
         self.send_response(200)
@@ -187,24 +213,32 @@ class Manejador(BaseHTTPRequestHandler):
         if not sesion:
             return self._responder(401, {"error": "Sin sesión"})
 
+        # La empresa del pedido: la tuya, la de los comprobantes o la del cliente de la dirección.
         if ruta == "/token-brick":
-            # Acá va tu pregunta: ¿este usuario puede operar esta empresa?
-            token = crear_token_brick(API_KEY, ID_EMPRESA, SCOPE, ORIGEN, sesion["usuario"])
+            empresa = ID_EMPRESA
+        elif token_de_comprobantes:
+            empresa = empresa_de_comprobantes(comprobantes.group(1))
+        else:
+            empresa = id_del_cliente(cliente.group(1))
+        if not puede_operar_empresa(sesion, empresa):
+            return self._responder(403, {"error": "Sin acceso a esta empresa"})
+        scopes = SCOPES[sesion["rol"]]
+
+        if ruta == "/token-brick":
+            token = crear_token_brick(API_KEY, empresa, scopes["configuracion"], ORIGEN, sesion["usuario"])
             # El token no se loguea nunca.
             return self._responder(200, {"token": token})
 
         if token_de_comprobantes:
-            # Acá va tu pregunta: ¿este usuario puede ver los comprobantes de esta empresa? La de un cliente va en
-            # `company` y se firma con tu API key, la de la administradora: `child` es sólo para el brick de alta.
-            empresa = empresa_de_comprobantes(comprobantes.group(1))
-            token = crear_token_brick(API_KEY, empresa, SCOPE_COMPROBANTES, ORIGEN, sesion["usuario"])
+            # La empresa de un cliente va en `company` y se firma con tu API key, la de la administradora: `child` es
+            # sólo para el brick de alta.
+            token = crear_token_brick(API_KEY, empresa, scopes["comprobantes"], ORIGEN, sesion["usuario"])
             return self._responder(200, {"token": token})
 
-        # Acá va tu pregunta: ¿este usuario puede configurar la facturación de este cliente?
         numero = cliente.group(1)
         if accion == "token-brick":
             token = crear_token_brick(
-                API_KEY, ID_EMPRESA, SCOPE_ALTA, ORIGEN, sesion["usuario"], id_empresa_administrada=id_del_cliente(numero)
+                API_KEY, ID_EMPRESA, scopes["alta"], ORIGEN, sesion["usuario"], id_empresa_administrada=empresa
             )
             return self._responder(200, {"token": token})
 
