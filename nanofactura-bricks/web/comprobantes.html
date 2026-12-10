@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Sistema Ejemplo · Comprobantes</title>
+	<link rel="stylesheet" href="/estilos.css">
+	<!-- sdk.js de NanoFactura. El servidor reemplaza la URL con NANOFACTURA_BRICKS_URL. -->
+	<script src="{{SDK_URL}}" async></script>
+	<script src="/diagnostico.js" defer></script>
+	<script src="/comprobantes.js" defer></script>
+</head>
+<body>
+	<header class="barra">
+		<span class="marca">Sistema Ejemplo <small>· con NanoFactura Bricks</small></span>
+		<nav>
+			<a href="/">Configuración</a>
+			<a href="/clientes/1001">Alta de clientes</a>
+			<a href="/comprobantes" aria-current="page">Comprobantes</a>
+		</nav>
+		<!-- Sólo del ejemplo: contra qué ARCA opera tu API key (diagnostico.js). -->
+		<span id="entorno" class="entorno" hidden></span>
+	</header>
+	<main>
+		<h1>Comprobantes</h1>
+		<p class="caso">
+			Los que emitió una empresa, con <code>&lt;nanofactura-invoices&gt;</code>: se filtran, se bajan en PDF, se
+			exportan y se reenvían por email. Sirve para la empresa de tu API key y, con NanoFactura para plataformas, para
+			la de cada cliente.
+		</p>
+		<!-- Sólo del ejemplo: de qué empresa son los comprobantes (comprobantes.js). -->
+		<form id="empresa" class="otro-cliente">
+			<span>De</span>
+			<label><input type="radio" name="de" value="tu-empresa"> tu empresa</label>
+			<label><input type="radio" name="de" value="cliente"> el cliente n.º</label>
+			<input id="numero" aria-label="Número de cliente" inputmode="numeric" pattern="\d{1,9}" maxlength="9">
+			<button type="submit">Ver</button>
+		</form>
+		<p class="dato">Empresa en NanoFactura: <code>{{ID_EMPRESA_COMPROBANTES}}</code></p>
+		<!-- Sólo del ejemplo: diagnostico.js explica acá por qué el brick no aparece. -->
+		<div id="diagnostico" class="diagnostico" hidden></div>
+
+		<!-- El brick. Pide el token con fetchToken (comprobantes.js). -->
+		<nanofactura-invoices id="comprobantes" primary-color="#0a7d4f"></nanofactura-invoices>
+
+		<h2>Eventos</h2>
+		<ol id="eventos" class="eventos"></ol>
+	</main>
+</body>
+</html>

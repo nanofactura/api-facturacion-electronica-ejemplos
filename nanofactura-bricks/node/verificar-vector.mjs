@@ -1,6 +1,6 @@
 // Comprueba crearTokenBrick contra el vector de prueba, sin NanoFactura.
 //
-//     node nanofactura-bricks/node/verificar-vector.mjs
+//     npm run vector      (en nanofactura-bricks/)
 import { readFile } from 'node:fs/promises'
 import { crearTokenBrick } from '../../javascript/src/bricks.js'
 

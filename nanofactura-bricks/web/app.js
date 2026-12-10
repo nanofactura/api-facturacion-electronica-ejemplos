@@ -47,7 +47,9 @@ brick.addEventListener('nanofactura-ready', (evento) => {
 	registrar('nanofactura-ready', evento.detail)
 })
 
-// Con `setup.ready` en true, la empresa puede facturar por la API en ese entorno.
+// Con `setup.ready` en true, la empresa puede facturar por la API en ese entorno. El evento pasa por el
+// navegador: para guardarlo, que tu servidor lo confirme con GET /:id-empresa/api-keys/test y
+// GET /:id-empresa/pos.
 brick.addEventListener('nanofactura-change', (evento) => {
 	mostrarEstado(evento.detail.setup, entorno)
 	registrar('nanofactura-change', evento.detail)

@@ -270,6 +270,9 @@ final class Client
      * @param int|null $ahora  Segundos desde 1970. Sólo para probar contra el vector de prueba.
      * @param string|null $idEmpresaAdministrada  Sólo para el brick de alta: el id de la empresa administrada.
      *
+     * Con NanoFactura para plataformas, el de la empresa de un cliente se firma con tu API key y un cliente
+     * con su id: `(new Client(idEmpresa: 'acme-4821'))->crearTokenBrick(...)`.
+     *
      * @see https://nanofactura.com/devs/bricks/token
      */
     public function crearTokenBrick(
@@ -375,14 +378,18 @@ final class Client
      * Da de alta la empresa de un cliente. Si ya es un cliente tuyo, la devuelve igual. Si el id es de otra
      * empresa, lanza una ApiException con errorCode COMPANY_ID_UNAVAILABLE: ver darDeAltaCliente().
      *
-     * @see https://nanofactura.com/devs/api/empresas-de-clientes#alta
+     * Sólo el id es obligatorio. Sin la CUIT, la completa tu cliente en el brick de alta, o repetís el alta con
+     * ella. Con la CUIT va también $emailContacto.
+     *
+     * @see https://nanofactura.com/devs/api/empresas-de-clientes#alta-crea-una-empresa-administrada
      */
-    public function crearEmpresaAdministrada(string $idEmpresaAdministrada, string $cuit, string $razonSocial, ?int $condIVA = null, ?string $inicioActividades = null): array
+    public function crearEmpresaAdministrada(string $idEmpresaAdministrada, ?string $cuit = null, ?string $razonSocial = null, ?string $emailContacto = null, ?int $condIVA = null, ?string $inicioActividades = null): array
     {
         return $this->request('POST', '/companies', [
             'companyId' => $idEmpresaAdministrada,
             'cuit' => $cuit,
             'razonSocial' => $razonSocial,
+            'contactEmail' => $emailContacto,
             'condIVA' => $condIVA,
             'inicioActividades' => $inicioActividades,
         ]);
@@ -392,28 +399,17 @@ final class Client
      * El alta con el id recomendado: prueba idEmpresaAdministrada($marca, $idCliente, $intento) desde el primer
      * intento hasta que uno esté libre. Devuelve la empresa: guardá su `companyId`.
      */
-    public function darDeAltaCliente(string $marca, string|int $idCliente, string $cuit, string $razonSocial, ?int $condIVA = null, ?string $inicioActividades = null, int $intentos = 5): array
+    public function darDeAltaCliente(string $marca, string|int $idCliente, ?string $cuit = null, ?string $razonSocial = null, ?string $emailContacto = null, ?int $condIVA = null, ?string $inicioActividades = null, int $intentos = 5): array
     {
         for ($intento = 1; ; $intento++) {
             try {
-                return $this->crearEmpresaAdministrada(self::idEmpresaAdministrada($marca, $idCliente, $intento), $cuit, $razonSocial, $condIVA, $inicioActividades);
+                return $this->crearEmpresaAdministrada(self::idEmpresaAdministrada($marca, $idCliente, $intento), $cuit, $razonSocial, $emailContacto, $condIVA, $inicioActividades);
             } catch (ApiException $e) {
                 if ($e->errorCode !== 'COMPANY_ID_UNAVAILABLE' || $intento >= $intentos) {
                     throw $e;
                 }
             }
         }
-    }
-
-    /**
-     * Lo que ARCA tiene de una CUIT, para precargar el alta: razón social, condición frente al IVA e inicio
-     * de actividades.
-     *
-     * @see https://nanofactura.com/devs/api/empresas-de-clientes#consultar-la-cuit-antes-del-alta
-     */
-    public function consultarCuitCliente(string $cuit): array
-    {
-        return $this->request('POST', '/companies/lookup', ['cuit' => $cuit]);
     }
 
     /**
@@ -425,6 +421,16 @@ final class Client
     public function listarEmpresasAdministradas(array $filtros = []): array
     {
         return $this->request('GET', '/companies', query: $filtros);
+    }
+
+    /**
+     * Cambia el email de contacto de la empresa de un cliente. Devuelve la empresa, como en el listado.
+     *
+     * @see https://nanofactura.com/devs/api/empresas-de-clientes#email-de-contacto
+     */
+    public function actualizarEmailContacto(string $idEmpresaAdministrada, string $emailContacto): array
+    {
+        return $this->request('PATCH', '/companies/' . rawurlencode($idEmpresaAdministrada), ['contactEmail' => $emailContacto]);
     }
 
     /**

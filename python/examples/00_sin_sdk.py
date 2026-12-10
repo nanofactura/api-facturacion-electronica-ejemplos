@@ -14,6 +14,7 @@ los códigos de ARCA al lado, para que veas el pedido completo sin ir a la docum
 
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -26,15 +27,26 @@ for _flujo in (sys.stdout, sys.stderr):
     if hasattr(_flujo, "reconfigure"):
         _flujo.reconfigure(encoding="utf-8")
 
-# Lectura mínima del .env de la raíz, sólo para que el ejemplo corra sin instalar nada. En tu
-# sistema esto son variables de entorno, o python-dotenv.
-_env = Path(__file__).resolve().parent.parent.parent / ".env"
-if _env.exists():
-    for _linea in _env.read_text(encoding="utf-8").splitlines():
-        _linea = _linea.strip()
-        if _linea and not _linea.startswith("#") and "=" in _linea:
-            _clave, _valor = _linea.split("=", 1)
-            os.environ.setdefault(_clave.strip(), _valor.strip())
+# El .env de la raíz, sólo para que el ejemplo corra sin instalar nada. En tu sistema esto son variables de
+# entorno, o python-dotenv.
+def _cargar_env(ruta: Path) -> None:
+    r"""Lee el .env como Node (``--env-file``): ``export`` opcional, ``#`` empieza un comentario fuera de las
+    comillas, entre comillas dobles ``\n`` es un salto de línea, la última definición gana y lo que ya está en el
+    entorno no se pisa."""
+    if not ruta.exists():
+        return
+    patron = r"""^[ \t]*(?:export[ \t]+)?([\w.-]+)[ \t]*=[ \t]*("[^"]*"|'[^']*'|`[^`]*`|[^#\r\n]*)"""
+    valores = {}
+    for clave, valor in re.findall(patron, ruta.read_text(encoding="utf-8"), re.M):
+        valor = valor.strip()
+        if len(valor) > 1 and valor[0] in "\"'`" and valor[-1] == valor[0]:
+            valor = valor[1:-1].replace("\\n", "\n") if valor[0] == '"' else valor[1:-1]
+        valores[clave] = valor
+    for clave, valor in valores.items():
+        os.environ.setdefault(clave, valor)
+
+
+_cargar_env(Path(__file__).resolve().parent.parent.parent / ".env")
 
 API_KEY = os.environ.get("NANOFACTURA_API_KEY")
 ID_EMPRESA = os.environ.get("NANOFACTURA_ID_EMPRESA")

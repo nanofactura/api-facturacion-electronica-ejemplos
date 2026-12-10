@@ -238,8 +238,9 @@ class NanoFactura:
     def crear_empresa_administrada(
         self,
         id_empresa_administrada: str,
-        cuit: str,
-        razon_social: str,
+        cuit: str | None = None,
+        razon_social: str | None = None,
+        email_contacto: str | None = None,
         cond_iva: int | None = None,
         inicio_actividades: str | None = None,
     ) -> dict:
@@ -247,9 +248,18 @@ class NanoFactura:
         es de otra empresa, lanza un ``NanoFacturaError`` con ``code`` ``COMPANY_ID_UNAVAILABLE``: ver
         ``dar_de_alta_cliente()``.
 
-        https://nanofactura.com/devs/api/empresas-de-clientes#alta
+        Sólo el id es obligatorio. Sin la CUIT, la completa tu cliente en el brick de alta, o repetís
+        el alta con ella. Con la CUIT va también ``email_contacto``.
+
+        https://nanofactura.com/devs/api/empresas-de-clientes#alta-crea-una-empresa-administrada
         """
-        body = {"companyId": id_empresa_administrada, "cuit": cuit, "razonSocial": razon_social}
+        body: dict[str, Any] = {"companyId": id_empresa_administrada}
+        if cuit is not None:
+            body["cuit"] = cuit
+        if razon_social is not None:
+            body["razonSocial"] = razon_social
+        if email_contacto is not None:
+            body["contactEmail"] = email_contacto
         if cond_iva is not None:
             body["condIVA"] = cond_iva
         if inicio_actividades is not None:
@@ -260,8 +270,9 @@ class NanoFactura:
         self,
         marca: str,
         id_cliente: str | int,
-        cuit: str,
-        razon_social: str,
+        cuit: str | None = None,
+        razon_social: str | None = None,
+        email_contacto: str | None = None,
         cond_iva: int | None = None,
         inicio_actividades: str | None = None,
         intentos: int = 5,
@@ -272,20 +283,12 @@ class NanoFactura:
         for intento in range(1, intentos + 1):
             try:
                 return self.crear_empresa_administrada(
-                    id_empresa_administrada(marca, id_cliente, intento), cuit, razon_social, cond_iva, inicio_actividades
+                    id_empresa_administrada(marca, id_cliente, intento), cuit, razon_social, email_contacto, cond_iva, inicio_actividades
                 )
             except NanoFacturaError as exc:
                 if exc.code != "COMPANY_ID_UNAVAILABLE" or intento == intentos:
                     raise
         raise ValueError("intentos tiene que ser al menos 1.")
-
-    def consultar_cuit_cliente(self, cuit: str) -> dict:
-        """Lo que ARCA tiene de una CUIT, para precargar el alta: razón social, condición frente al IVA
-        e inicio de actividades.
-
-        https://nanofactura.com/devs/api/empresas-de-clientes#consultar-la-cuit-antes-del-alta
-        """
-        return self._request("POST", "/companies/lookup", body={"cuit": cuit})
 
     def listar_empresas_administradas(self, filtros: dict[str, Any] | None = None) -> dict:
         """Las empresas de tus clientes, de la última alta a la primera. Filtros: ``q`` (comienzo del
@@ -295,6 +298,16 @@ class NanoFactura:
         https://nanofactura.com/devs/api/empresas-de-clientes#listado
         """
         return self._request("GET", "/companies", query=filtros or {})
+
+    def actualizar_email_contacto(self, id_empresa_administrada: str, email_contacto: str) -> dict:
+        """Cambia el email de contacto de la empresa de un cliente. Devuelve la empresa, como en el
+        listado.
+
+        https://nanofactura.com/devs/api/empresas-de-clientes#email-de-contacto
+        """
+        return self._request(
+            "PATCH", f"/companies/{quote(id_empresa_administrada, safe='')}", body={"contactEmail": email_contacto}
+        )
 
     def eliminar_empresa_administrada(self, id_empresa_administrada: str) -> dict:
         """Elimina la empresa de un cliente, con sus comprobantes, certificados y puntos de venta. No

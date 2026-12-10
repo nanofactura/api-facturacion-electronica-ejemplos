@@ -225,11 +225,14 @@ export class NanoFactura {
 	 * Da de alta la empresa de un cliente. Si ya es un cliente tuyo, la devuelve igual. Si el id es de
 	 * otra empresa, lanza un `NanoFacturaError` con `code` `COMPANY_ID_UNAVAILABLE`: ver `darDeAltaCliente()`.
 	 *
-	 * @see https://nanofactura.com/devs/api/empresas-de-clientes#alta
+	 * Sólo el id es obligatorio. Sin la CUIT, la completa tu cliente en el brick de alta, o repetís el alta
+	 * con ella. Con la CUIT va también `emailContacto`.
+	 *
+	 * @see https://nanofactura.com/devs/api/empresas-de-clientes#alta-crea-una-empresa-administrada
 	 */
-	async crearEmpresaAdministrada({ idEmpresaAdministrada, cuit, razonSocial, condIVA, inicioActividades }) {
+	async crearEmpresaAdministrada({ idEmpresaAdministrada, cuit, razonSocial, emailContacto, condIVA, inicioActividades }) {
 		return this.#request('POST', '/companies', {
-			body: { companyId: idEmpresaAdministrada, cuit, razonSocial, condIVA, inicioActividades },
+			body: { companyId: idEmpresaAdministrada, cuit, razonSocial, contactEmail: emailContacto, condIVA, inicioActividades },
 		})
 	}
 
@@ -237,13 +240,14 @@ export class NanoFactura {
 	 * El alta con el id recomendado: prueba `idEmpresaAdministrada(marca, idCliente, intento)` desde el primer
 	 * intento hasta que uno esté libre. Devuelve la empresa: guardá su `companyId`.
 	 */
-	async darDeAltaCliente({ marca, idCliente, cuit, razonSocial, condIVA, inicioActividades, intentos = 5 }) {
+	async darDeAltaCliente({ marca, idCliente, cuit, razonSocial, emailContacto, condIVA, inicioActividades, intentos = 5 }) {
 		for (let intento = 1; intento <= intentos; intento++) {
 			try {
 				return await this.crearEmpresaAdministrada({
 					idEmpresaAdministrada: idEmpresaAdministrada(marca, idCliente, intento),
 					cuit,
 					razonSocial,
+					emailContacto,
 					condIVA,
 					inicioActividades,
 				})
@@ -254,16 +258,6 @@ export class NanoFactura {
 	}
 
 	/**
-	 * Lo que ARCA tiene de una CUIT, para precargar el alta: razón social, condición frente al IVA e
-	 * inicio de actividades.
-	 *
-	 * @see https://nanofactura.com/devs/api/empresas-de-clientes#consultar-la-cuit-antes-del-alta
-	 */
-	async consultarCuitCliente(cuit) {
-		return this.#request('POST', '/companies/lookup', { body: { cuit } })
-	}
-
-	/**
 	 * Las empresas de tus clientes, de la última alta a la primera. Filtros: `q` (comienzo del id o de la
 	 * CUIT), `deleted` (`true` o `false`), `limit` y `cursor`. Devuelve `{ results, nextCursor }`.
 	 *
@@ -271,6 +265,17 @@ export class NanoFactura {
 	 */
 	async listarEmpresasAdministradas(filtros = {}) {
 		return this.#request('GET', '/companies', { query: filtros })
+	}
+
+	/**
+	 * Cambia el email de contacto de la empresa de un cliente. Devuelve la empresa, como en el listado.
+	 *
+	 * @see https://nanofactura.com/devs/api/empresas-de-clientes#email-de-contacto
+	 */
+	async actualizarEmailContacto(idEmpresaAdministrada, emailContacto) {
+		return this.#request('PATCH', `/companies/${encodeURIComponent(idEmpresaAdministrada)}`, {
+			body: { contactEmail: emailContacto },
+		})
 	}
 
 	/**

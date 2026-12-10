@@ -6,9 +6,86 @@ body {
 }
 
 .barra {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 24px;
 	padding: 12px 16px;
 	background: #2d2a26;
 	color: #fff;
+}
+
+.marca small {
+	opacity: 0.7;
+}
+
+.barra nav {
+	display: flex;
+	gap: 16px;
+}
+
+.barra a {
+	color: inherit;
+	text-decoration: none;
+	opacity: 0.75;
+}
+
+.barra a[aria-current='page'] {
+	opacity: 1;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+
+.entorno {
+	margin-left: auto;
+	padding: 2px 8px;
+	border-radius: 4px;
+	font-size: 13px;
+	background: #dde8fb;
+	color: #1d3f8a;
+}
+
+.entorno.produccion {
+	background: #fbe1dd;
+	color: #8a1d12;
+}
+
+.caso {
+	color: #444;
+}
+
+.otro-cliente {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 16px 0 8px;
+	font-size: 14px;
+}
+
+.otro-cliente label {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.otro-cliente input:not([type='radio']) {
+	width: 8em;
+	padding: 4px 6px;
+	font: inherit;
+}
+
+.otro-cliente button {
+	padding: 4px 12px;
+	font: inherit;
+}
+
+.otro-cliente .ayuda {
+	color: #666;
+}
+
+.dato {
+	font-size: 14px;
 }
 
 main {
@@ -25,6 +102,31 @@ main {
 
 .estado.lista {
 	border-left-color: #0a7d4f;
+}
+
+.diagnostico {
+	margin: 12px 0;
+	padding: 8px 12px;
+	border-left: 4px solid #b3261e;
+	background: #fff;
+}
+
+.diagnostico p {
+	margin: 0 0 4px;
+}
+
+.diagnostico code {
+	font-size: 12px;
+	color: #555;
+}
+
+.pasos li {
+	margin-bottom: 12px;
+}
+
+.pasos pre {
+	padding: 8px 12px;
+	background: #fff;
 }
 
 .eventos {

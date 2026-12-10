@@ -42,7 +42,8 @@ def crear_token_brick(
     """Firma el token.
 
     :param api_key: una API key apta para Bricks.
-    :param id_empresa: la empresa que va a configurar el brick.
+    :param id_empresa: la empresa del brick. Con NanoFactura para plataformas, la de un cliente también,
+        firmada con tu API key: ``acme-4821``.
     :param scope: qué secciones y con qué nivel: ``["issuer:write", "certificates:read"]``.
     :param origin: el origen exacto de tu página: ``https://app.tusistema.com``.
     :param actor: tu referencia al usuario que opera. Queda en la bitácora.

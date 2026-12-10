@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * Comprueba crearTokenBrick contra el vector de prueba, sin NanoFactura.
  *
- *     php nanofactura-bricks/php/verificar-vector.php
+ *     php php/verificar-vector.php      (en nanofactura-bricks/)
  */
 
 require __DIR__ . '/../../php/examples/bootstrap.php';

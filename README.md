@@ -31,8 +31,9 @@ Elegí el lenguaje que uses y leé su README.
 - **[python/README.md](python/README.md)**
 
 Y para que tus clientes configuren su facturación sin salir de tu sistema —datos fiscales, certificado de
-ARCA y punto de venta—, **[nanofactura-bricks/](nanofactura-bricks/README.md)**: la página con el brick y
-el endpoint que firma su token, en los tres lenguajes.
+ARCA y punto de venta—, **[nanofactura-bricks/](nanofactura-bricks/README.md)**: las páginas con el brick de
+configuración, el de alta de clientes y el de comprobantes, y los endpoints que firman sus tokens, en los tres
+lenguajes.
 
 ## Empezar
 
@@ -158,28 +159,123 @@ Está en los ejemplos `03` (A) y `04` (B).
 
 ## Empresas de tus clientes
 
-Si tu sistema factura por tus clientes y tenés NanoFactura para plataformas, das de alta una empresa por cliente con tu API key y la operás con esa misma API key, cambiando el id de empresa. El id es único en todo NanoFactura: `idEmpresaAdministrada(marca, idCliente, intento)` arma el recomendado (`acme-4821`, `acme-4821-2`…) y `darDeAltaCliente()` prueba hasta que uno esté libre. Guardá el `companyId` que quedó.
+Si en tu sistema querés facturar por tus clientes, te ofrecemos **NanoFactura para plataformas**: cada cliente es una empresa administrada por la tuya y la operás con tu misma API key, usando su id en la URL.
+
+**La empresa la crea tu cliente, en el [brick de alta](https://nanofactura.com/devs/bricks/alta-de-empresas).** No hace falta crearla antes: tu sistema arma el id con `idEmpresaAdministrada(marca, idCliente)` (`acme-4821`), lo guarda y lo firma en el token. Ahí mismo tu cliente configura el certificado y el punto de venta.
 
 ```js
-const empresa = await nanofactura.darDeAltaCliente({ marca: 'acme', idCliente: 4821, cuit: '30712345671', razonSocial: 'Cliente Uno SA' })
-const delCliente = new NanoFactura({ apiKey: process.env.NANOFACTURA_API_KEY, idEmpresa: empresa.companyId })
+const token = crearTokenBrick({
+	apiKey: process.env.NANOFACTURA_API_KEY,
+	idEmpresa: process.env.NANOFACTURA_ID_EMPRESA,
+	idEmpresaAdministrada: cliente.idEmpresa, // el id guardado: acme-4821
+	scope: ['companies:write', 'issuer:write', 'certificates:write', 'points-of-sale:write'],
+	origin: 'https://app.tusistema.com',
+	actor: usuario.id,
+})
 ```
 
-En PHP y Python son `darDeAltaCliente` y `dar_de_alta_cliente`. Ver [Empresas de tus clientes](https://nanofactura.com/devs/api/empresas-de-clientes).
+El id es único en todo NanoFactura. Si ya está tomado, el brick emite `COMPANY_ID_UNAVAILABLE` antes de que tu cliente escriba nada: guardá el siguiente, `idEmpresaAdministrada('acme', 4821, 2)` (`acme-4821-2`), y volvé a montar el brick.
+
+```js
+brick.addEventListener('nanofactura-error', async (evento) => {
+	if (evento.detail.code !== 'COMPANY_ID_UNAVAILABLE') return
+	await fetch('/clientes/4821/siguiente-id', { method: 'POST' }) // tu servidor guarda el intento siguiente
+	brick.replaceWith(montarAlta()) // un elemento nuevo, con un token para el id nuevo
+})
+```
+
+Después, para emitir por ese cliente, usás el mismo cliente HTTP con `idEmpresa` = su id. Si ya tenés su CUIT, el alta por API es opcional. Ver [Empresas administradas](https://nanofactura.com/devs/api/empresas-de-clientes) y [Facturar por tus clientes](https://nanofactura.com/devs/api/facturar-por-tus-clientes).
 
 ## Para tu agente de IA
 
 Este repositorio incluye un **[`AGENTS.md`](AGENTS.md)** con las instrucciones y el enlace a la documentación en texto plano. Si trabajás con Claude Code, Cursor, Antigravity o Copilot, abrir el repo alcanza.
 
-O directamente, sin clonar nada:
+O directamente, sin clonar nada, pegale el prompt de tu caso. Son los mismos del botón «Copiar para…» de la documentación.
 
-```
-Implementá facturación electrónica de ARCA leyendo:
+<details>
+<summary><b>Emitir comprobantes con la API</b></summary>
+
+```text
+Necesito integrar facturación electrónica de ARCA (ex AFIP) en este proyecto.
+
+Leé primero la documentación completa de la API, en texto plano:
 https://nanofactura.com/devs/api/llms-full.txt
 
-Seguí los patrones de:
+Ejemplos de referencia en JavaScript, PHP y Python:
 https://github.com/nanofactura/api-facturacion-electronica-ejemplos
+
+Mi API key está en la variable de entorno NANOFACTURA_API_KEY y el código de mi
+empresa en NANOFACTURA_ID_EMPRESA. Empezá verificando la conexión con
+GET /:id-empresa/api-keys/test antes de escribir la emisión.
 ```
+
+</details>
+
+<details>
+<summary><b>Integrar NanoFactura Bricks en tu sistema</b></summary>
+
+```text
+Necesito integrar NanoFactura Bricks en este proyecto, para que la facturación de ARCA (datos
+fiscales, certificado y punto de venta) se configure sin salir de mi sistema.
+
+Leé primero la documentación completa de Bricks, en texto plano:
+https://nanofactura.com/devs/bricks/llms-full.txt
+
+Ejemplos de referencia en Node, PHP y Python:
+https://github.com/nanofactura/api-facturacion-electronica-ejemplos/tree/main/nanofactura-bricks
+
+Antes de escribir código, preguntame cuál es mi caso:
+a) Cada empresa tiene su cuenta en NanoFactura, la mía o la de cada cliente:
+   <nanofactura-invoicing-settings>, con la API key de esa empresa. Guardá por empresa su id y su API key,
+   ésta como un secreto: nunca llega al navegador.
+b) Facturo por mis clientes con NanoFactura para plataformas: <nanofactura-company-onboarding>,
+   con mi API key y el id de cada cliente en child. Leé también https://nanofactura.com/devs/api/llms-full.txt
+Preguntame también si mis usuarios tienen que ver sus comprobantes: es <nanofactura-invoices>,
+con invoices:read para consultar o invoices:write para además enviarlos por email.
+
+Mi API key apta para Bricks está en la variable de entorno NANOFACTURA_API_KEY. Hacé:
+1. En mi servidor, un endpoint POST /token-brick que exija la sesión de mi sistema y decida
+   qué empresa y qué scopes le corresponden al usuario, firme el token con HS256 y responda
+   con Cache-Control: no-store. Que rechace los pedidos con Sec-Fetch-Site distinto de
+   same-origin. La API key no puede llegar nunca al navegador.
+2. En la pantalla de configuración, el elemento con fetchToken. Con nanofactura-ready y
+   nanofactura-change, que mi servidor confirme con la API (api-keys/test y pos) y guarde por
+   empresa si puede facturar en cada entorno y sus puntos de venta. Puede tener varios: cuál
+   va como posNumber en cada comprobante lo decide mi sistema, preguntame cómo.
+3. Si firmás sin librería de JWT, comprobá la función con el vector de prueba de la
+   documentación antes de probar contra NanoFactura.
+```
+
+</details>
+
+<details>
+<summary><b>Facturar por tus clientes con NanoFactura para plataformas</b></summary>
+
+```text
+Implementá en este proyecto la facturación electrónica de ARCA para mis clientes con NanoFactura para
+plataformas: cada cliente es una empresa administrada por la mía y factura con mi API key.
+
+Leé primero la documentación completa de la API y de Bricks:
+https://nanofactura.com/devs/api/llms-full.txt
+https://nanofactura.com/devs/bricks/llms-full.txt
+
+Lo que necesito:
+1. Armar el id de cada cliente y guardarlo. No crear la empresa por API: la crea el brick.
+2. Que cada cliente dé de alta su empresa y configure su certificado y su punto de venta con el brick de
+   alta de empresas. Si el brick avisa COMPANY_ID_UNAVAILABLE, guardar el siguiente id y volver a montarlo.
+3. Con cada evento del brick, confirmar con la API (api-keys/test y pos) y guardar por cliente si puede
+   facturar en cada entorno y sus puntos de venta. Puede tener varios: cuál va en cada comprobante lo decide mi sistema.
+4. Emitir los comprobantes de cada cliente por la API, primero en homologación, y guardar de cada uno id, cae,
+   voucherNumber, posNumber y voucherType. El PDF no: se pide con el id.
+
+Mi API key está en la variable de entorno NANOFACTURA_API_KEY y el id de mi empresa en NANOFACTURA_ID_EMPRESA.
+Empezá analizando la estructura de este proyecto, planificá cómo integrar NanoFactura para plataformas y
+presentá el plan detallado para aprobación.
+
+Verificá la conexión a la API con GET /:id-empresa/api-keys/test.
+```
+
+</details>
 
 ## ¿Otro lenguaje?
 

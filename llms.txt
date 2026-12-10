@@ -26,11 +26,23 @@ condición fiscal, las tablas de códigos y el manejo de errores.
 - [Límites y buenas prácticas](https://nanofactura.com/devs/api/limites.md): Rate limit, cuotas y emisión en volumen.
 - [Preguntas frecuentes](https://nanofactura.com/devs/api/preguntas-frecuentes.md): Costo, para quién es, lenguajes, dónde ver los comprobantes.
 
+## NanoFactura para plataformas
+
+- [Empresas administradas](https://nanofactura.com/devs/api/empresas-de-clientes.md): El id de cada cliente, alta, listado y baja por API, y el certificado de tus clientes.
+- [Facturar por tus clientes](https://nanofactura.com/devs/api/facturar-por-tus-clientes.md): Emitir con tu API key, saber si un cliente ya puede facturar y con qué punto de venta.
+
 ## Bricks
+
+La documentación de Bricks, en texto plano y autocontenida, está en:
+https://nanofactura.com/devs/bricks/llms-full.txt
 
 - [Bricks](https://nanofactura.com/devs/bricks.md): Componentes para que tus clientes configuren datos fiscales, certificado y punto de venta desde tu sistema.
 - [Integración](https://nanofactura.com/devs/bricks/integracion.md): sdk.js, el elemento, fetchToken y los eventos.
+- [Secciones y permisos](https://nanofactura.com/devs/bricks/secciones.md): Qué muestra el brick y cómo el scope decide qué ve y qué cambia cada usuario.
 - [El token](https://nanofactura.com/devs/bricks/token.md): JWT HS256 firmado con la API key, reglas y vector de prueba.
+- [Alta de empresas](https://nanofactura.com/devs/bricks/alta-de-empresas.md): El brick que da de alta la empresa de un cliente con NanoFactura para plataformas.
+- [Comprobantes](https://nanofactura.com/devs/bricks/comprobantes.md): El brick que muestra los comprobantes emitidos, con PDF, exportación y envío por email.
+- [Seguridad](https://nanofactura.com/devs/bricks/seguridad.md): Qué cuidar en el endpoint que firma los tokens y la bitácora de cambios.
 - [Referencia](https://nanofactura.com/devs/bricks/referencia.md): Propiedades, atributos, eventos y errores.
 
 ## Puesta en marcha
@@ -58,4 +70,4 @@ condición fiscal, las tablas de códigos y el manejo de errores.
 - [javascript/README.md](javascript/README.md): Node.js 18+, sin dependencias.
 - [php/README.md](php/README.md): PHP 8.1+, sin dependencias.
 - [python/README.md](python/README.md): Python 3.9+, con requests.
-- [nanofactura-bricks/README.md](nanofactura-bricks/README.md): Bricks: la página con el brick de configuración de la facturación y el endpoint que firma su token, en Node, PHP y Python.
+- [nanofactura-bricks/README.md](nanofactura-bricks/README.md): Bricks: las páginas con el brick de configuración de la facturación, el de alta de clientes y el de comprobantes, y los endpoints que firman sus tokens, en Node, PHP y Python.

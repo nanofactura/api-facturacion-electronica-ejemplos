@@ -14,7 +14,8 @@ const ID_EMPRESA = /^[a-z0-9-]{4,20}$/
  *
  * @param {object} opciones
  * @param {string} opciones.apiKey     Una API key apta para Bricks.
- * @param {string} opciones.idEmpresa  La empresa que va a configurar el brick.
+ * @param {string} opciones.idEmpresa  La empresa del brick. Con NanoFactura para plataformas, la de un cliente
+ *                                     también, firmada con tu API key: `acme-4821`.
  * @param {string[]} opciones.scope    Qué secciones y con qué nivel: `['issuer:write', 'certificates:read']`.
  * @param {string} opciones.origin     El origen exacto de tu página: `https://app.tusistema.com`.
  * @param {string} opciones.actor      Tu referencia al usuario que opera. Queda en la bitácora.

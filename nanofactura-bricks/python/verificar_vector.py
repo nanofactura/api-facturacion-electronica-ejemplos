@@ -1,6 +1,6 @@
 """Comprueba crear_token_brick contra el vector de prueba, sin NanoFactura.
 
-    python nanofactura-bricks/python/verificar_vector.py
+    python python/verificar_vector.py      (en nanofactura-bricks/)
 """
 
 import importlib.util
