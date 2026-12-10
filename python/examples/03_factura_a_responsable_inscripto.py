@@ -84,7 +84,7 @@ comprobante = nanofactura.emitir_comprobante(
         #
         # Ninguno hace falta para emitir. Los que usan constantes que este ejemplo todavía no
         # importa (Moneda, Tributo) piden agregarlas al `from nanofactura.constants import` de
-        # arriba. Referencia: https://asistentefacturaelectronica.com/ayuda/api/emitir-comprobante
+        # arriba. Referencia: https://nanofactura.com/devs/api/emitir-comprobante
         #
         # "idempotency": "OC-2026-1188",        # tu clave única. Si no la mandás, el cliente genera un UUID
         # "legend": "Gracias por su compra.",   # leyenda impresa en el comprobante. Máx. 200

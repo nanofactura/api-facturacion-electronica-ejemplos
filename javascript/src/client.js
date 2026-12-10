@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { NanoFacturaError } from './errors.js'
+import { crearTokenBrick, idEmpresaAdministrada } from './bricks.js'
 
 /**
  * Cliente de la API de facturación electrónica de NanoFactura.
  *
- * Documentación: https://asistentefacturaelectronica.com/ayuda/api
+ * Documentación: https://nanofactura.com/devs/api
  *
  * No tiene dependencias: usa el `fetch` nativo de Node 18+.
  */
@@ -48,7 +49,7 @@ export class NanoFactura {
 	 * expone acá para no tener que consultarlo aparte. Puede ser `null` —en reintentos
 	 * idempotentes, que no consumen—, así que tratalo como opcional.
 	 *
-	 * @see https://asistentefacturaelectronica.com/ayuda/api/emitir-comprobante
+	 * @see https://nanofactura.com/devs/api/emitir-comprobante
 	 */
 	async emitirComprobante(payload) {
 		const respuesta = await this.#request('POST', '/invoices', {
@@ -62,7 +63,7 @@ export class NanoFactura {
 	 * Lista comprobantes del entorno de la clave.
 	 * Devuelve `{ result, total }`, donde `total` es cuántos matchean el filtro (no los de la página).
 	 *
-	 * @see https://asistentefacturaelectronica.com/ayuda/api/consultar-comprobantes
+	 * @see https://nanofactura.com/devs/api/consultar-comprobantes
 	 */
 	async listarComprobantes(filtros = {}) {
 		const { result, total } = await this.#request('GET', '/invoices', { query: filtros, raw: true })
@@ -74,7 +75,7 @@ export class NanoFactura {
 	 * listado. Si no existe —o es del otro entorno— lanza un `NanoFacturaError` con `code`
 	 * `NOT_FOUND` y `status` 404.
 	 *
-	 * @see https://asistentefacturaelectronica.com/ayuda/api/consultar-comprobantes#un-comprobante-por-id
+	 * @see https://nanofactura.com/devs/api/consultar-comprobantes#un-comprobante-por-id
 	 */
 	async obtenerComprobante(invoiceId) {
 		return this.#request('GET', `/invoices/${invoiceId}`)
@@ -87,7 +88,7 @@ export class NanoFactura {
 	 * se genera en segundo plano, así que puede no estar listo apenas emitido — para eso está
 	 * `esperarPdf()`.
 	 *
-	 * @see https://asistentefacturaelectronica.com/ayuda/api/pdf-y-email
+	 * @see https://nanofactura.com/devs/api/pdf-y-email
 	 */
 	async descargarPdf(invoiceId, versiones = [1]) {
 		const url = `${this.baseUrl}/${this.idEmpresa}/invoices/${invoiceId}/pdf?versions=${versiones.join(',')}`
@@ -185,7 +186,7 @@ export class NanoFactura {
 	 * @param {string} moneda  Código de ARCA: `MONEDA.DOLAR`.
 	 * @param {object} [options]
 	 * @param {string} [options.fecha]  La del comprobante, YYYYMMDD.
-	 * @see https://asistentefacturaelectronica.com/ayuda/api/consultas-arca#cotización-de-una-moneda
+	 * @see https://nanofactura.com/devs/api/consultas-arca#cotización-de-una-moneda
 	 */
 	async consultarCotizacion(moneda, { fecha } = {}) {
 		return this.#request('GET', `/arca/cotizacion/${moneda}`, { query: { date: fecha } })
@@ -199,6 +200,92 @@ export class NanoFactura {
 	/** Datos fiscales de la empresa. */
 	async datosEmpresa() {
 		return this.#request('GET', '/details')
+	}
+
+	// ── Bricks ────────────────────────────────────────────────────────────────
+
+	/**
+	 * El token de NanoFactura Bricks para esta empresa, firmado con la API key de este cliente, que
+	 * tiene que ser apta para Bricks. No llama a la API: se firma acá.
+	 *
+	 * @param {object} opciones
+	 * @param {string[]} opciones.scope    `['issuer:write', 'certificates:write', 'points-of-sale:write']`
+	 * @param {string} opciones.origin     El origen exacto de tu página.
+	 * @param {string} opciones.actor      Tu referencia al usuario que opera.
+	 * @param {number} [opciones.duracion] Segundos, hasta 900. Por defecto 600.
+	 * @see https://nanofactura.com/devs/bricks/token
+	 */
+	crearTokenBrick({ scope, origin, actor, duracion, idEmpresaAdministrada }) {
+		return crearTokenBrick({ apiKey: this.apiKey, idEmpresa: this.idEmpresa, scope, origin, actor, duracion, idEmpresaAdministrada })
+	}
+
+	// ── Empresas administradas (NanoFactura para plataformas) ─────────────────
+
+	/**
+	 * Da de alta la empresa de un cliente. Si ya es un cliente tuyo, la devuelve igual. Si el id es de
+	 * otra empresa, lanza un `NanoFacturaError` con `code` `COMPANY_ID_UNAVAILABLE`: ver `darDeAltaCliente()`.
+	 *
+	 * Sólo el id es obligatorio. Sin la CUIT, la completa tu cliente en el brick de alta, o repetís el alta
+	 * con ella. Con la CUIT va también `emailContacto`.
+	 *
+	 * @see https://nanofactura.com/devs/api/empresas-de-clientes#alta-crea-una-empresa-administrada
+	 */
+	async crearEmpresaAdministrada({ idEmpresaAdministrada, cuit, razonSocial, emailContacto, condIVA, inicioActividades }) {
+		return this.#request('POST', '/companies', {
+			body: { companyId: idEmpresaAdministrada, cuit, razonSocial, contactEmail: emailContacto, condIVA, inicioActividades },
+		})
+	}
+
+	/**
+	 * El alta con el id recomendado: prueba `idEmpresaAdministrada(marca, idCliente, intento)` desde el primer
+	 * intento hasta que uno esté libre. Devuelve la empresa: guardá su `companyId`.
+	 */
+	async darDeAltaCliente({ marca, idCliente, cuit, razonSocial, emailContacto, condIVA, inicioActividades, intentos = 5 }) {
+		for (let intento = 1; intento <= intentos; intento++) {
+			try {
+				return await this.crearEmpresaAdministrada({
+					idEmpresaAdministrada: idEmpresaAdministrada(marca, idCliente, intento),
+					cuit,
+					razonSocial,
+					emailContacto,
+					condIVA,
+					inicioActividades,
+				})
+			} catch (error) {
+				if (error.code !== 'COMPANY_ID_UNAVAILABLE' || intento === intentos) throw error
+			}
+		}
+	}
+
+	/**
+	 * Las empresas de tus clientes, de la última alta a la primera. Filtros: `q` (comienzo del id o de la
+	 * CUIT), `deleted` (`true` o `false`), `limit` y `cursor`. Devuelve `{ results, nextCursor }`.
+	 *
+	 * @see https://nanofactura.com/devs/api/empresas-de-clientes#listado
+	 */
+	async listarEmpresasAdministradas(filtros = {}) {
+		return this.#request('GET', '/companies', { query: filtros })
+	}
+
+	/**
+	 * Cambia el email de contacto de la empresa de un cliente. Devuelve la empresa, como en el listado.
+	 *
+	 * @see https://nanofactura.com/devs/api/empresas-de-clientes#email-de-contacto
+	 */
+	async actualizarEmailContacto(idEmpresaAdministrada, emailContacto) {
+		return this.#request('PATCH', `/companies/${encodeURIComponent(idEmpresaAdministrada)}`, {
+			body: { contactEmail: emailContacto },
+		})
+	}
+
+	/**
+	 * Elimina la empresa de un cliente, con sus comprobantes, certificados y puntos de venta. No se puede
+	 * deshacer: sus datos se borran del todo en `purgeDate`.
+	 *
+	 * @see https://nanofactura.com/devs/api/empresas-de-clientes#eliminación
+	 */
+	async eliminarEmpresaAdministrada(idEmpresaAdministrada) {
+		return this.#request('DELETE', `/companies/${encodeURIComponent(idEmpresaAdministrada)}`)
 	}
 
 	// ── Interno ───────────────────────────────────────────────────────────────

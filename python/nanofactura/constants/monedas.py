@@ -14,7 +14,7 @@ class Moneda(str, Enum):
 
     Hereda de ``str`` para que ``json.dumps`` la serialice como el código que ARCA espera.
 
-    https://asistentefacturaelectronica.com/ayuda/api/tablas/monedas
+    https://nanofactura.com/devs/api/tablas/monedas
     """
 
     PESOS = "PES"  # por defecto

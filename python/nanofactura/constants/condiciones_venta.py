@@ -14,7 +14,7 @@ class CondicionVenta(str, Enum):
 
     Hereda de ``str`` para que ``json.dumps`` la serialice como la clave que la API espera.
 
-    https://asistentefacturaelectronica.com/ayuda/api/tablas/condiciones-de-venta
+    https://nanofactura.com/devs/api/tablas/condiciones-de-venta
     """
 
     CONTADO = "CONTADO"

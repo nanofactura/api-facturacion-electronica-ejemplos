@@ -28,27 +28,38 @@ if (file_exists($autoloadComposer)) {
     });
 }
 
-// Carga del .env de la raíz del repositorio. Deliberadamente mínimo: no soporta comillas, valores
-// multilínea ni interpolación. Para producción usá vlucas/phpdotenv o las variables del entorno de
-// tu servidor — esto es sólo para que los ejemplos corran sin instalar nada.
-$env = __DIR__ . '/../../.env';
-
-if (file_exists($env)) {
-    foreach (file($env, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $linea) {
-        $linea = trim($linea);
-        if ($linea === '' || str_starts_with($linea, '#') || !str_contains($linea, '=')) {
-            continue;
-        }
-
-        [$clave, $valor] = explode('=', $linea, 2);
-        $clave = trim($clave);
+// El .env de la raíz del repositorio, leído igual que en los ejemplos de Node. Para producción usá
+// vlucas/phpdotenv o las variables del entorno de tu servidor: esto es sólo para que los ejemplos corran sin
+// instalar nada.
+/**
+ * Lee el .env como Node (`--env-file`): `export` opcional, `#` empieza un comentario fuera de las comillas, entre
+ * comillas dobles `\n` es un salto de línea, la última definición gana y lo que ya está en el entorno no se pisa.
+ */
+function cargarEnv(string $ruta): void
+{
+    if (!file_exists($ruta)) {
+        return;
+    }
+    $patron = '/^[ \t]*(?:export[ \t]+)?([\w.-]+)[ \t]*=[ \t]*("[^"]*"|\'[^\']*\'|`[^`]*`|[^#\r\n]*)/m';
+    preg_match_all($patron, (string) file_get_contents($ruta), $definiciones, PREG_SET_ORDER);
+    $valores = [];
+    foreach ($definiciones as [, $clave, $valor]) {
         $valor = trim($valor);
-
+        $comilla = $valor[0] ?? '';
+        if (strlen($valor) > 1 && str_contains('"\'`', $comilla) && str_ends_with($valor, $comilla)) {
+            $valor = substr($valor, 1, -1);
+            $valor = $comilla === '"' ? str_replace('\n', "\n", $valor) : $valor;
+        }
+        $valores[$clave] = $valor;
+    }
+    foreach ($valores as $clave => $valor) {
         if (getenv($clave) === false) {
             putenv("{$clave}={$valor}");
         }
     }
 }
+
+cargarEnv(__DIR__ . '/../../.env');
 
 // ARCA valida las fechas contra el día argentino, y el de PHP depende de la zona del php.ini.
 date_default_timezone_set('America/Argentina/Buenos_Aires');

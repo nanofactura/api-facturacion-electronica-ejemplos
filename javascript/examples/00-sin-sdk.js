@@ -65,7 +65,7 @@ if (!API_KEY || !ID_EMPRESA) {
 
 		// ── Opcionales ───────────────────────────────────────────────────────────
 		//
-		// Referencia completa: https://asistentefacturaelectronica.com/ayuda/api/emitir-comprobante
+		// Referencia completa: https://nanofactura.com/devs/api/emitir-comprobante
 
 		// externalReference: 'PEDIDO-2026-00042', // tu identificador. Es el único campo por el que
 		//                                         // después podés BUSCAR el comprobante en el listado

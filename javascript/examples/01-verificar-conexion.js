@@ -25,7 +25,7 @@ console.log(`   Puntos venta: ${estado.pos ? 'sí' : 'NO'}`)
 // el proceso de golpe con las conexiones del fetch todavía abiertas lo aborta en Windows.
 if (!estado.certificates || !estado.pos) {
 	console.log('\n⚠️ Falta configuración para poder emitir.')
-	console.log('  https://asistentefacturaelectronica.com/ayuda/api/certificado-arca')
+	console.log('  https://nanofactura.com/devs/api/certificado-arca')
 	process.exitCode = 1
 } else {
 	if (nanofactura.isTestEnvironment) {

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Sistema Ejemplo · Cliente {{CLIENTE}}</title>
+	<link rel="stylesheet" href="/estilos.css">
+	<!-- sdk.js de NanoFactura. El servidor reemplaza la URL con NANOFACTURA_BRICKS_URL. -->
+	<script src="{{SDK_URL}}" async></script>
+	<script src="/diagnostico.js" defer></script>
+	<script src="/alta.js" defer></script>
+</head>
+<body>
+	<header class="barra">
+		<span class="marca">Sistema Ejemplo <small>· con NanoFactura Bricks</small></span>
+		<nav>
+			<a href="/">Configuración</a>
+			<a href="/clientes/1001" aria-current="page">Alta de clientes</a>
+			<a href="/comprobantes">Comprobantes</a>
+		</nav>
+		<!-- Sólo del ejemplo: el rol del usuario de ejemplo. El servidor firma los scopes de ese rol (SCOPES). -->
+		<span class="rol" data-rol="{{ROL}}">Usuario: <a href="?rol=administrador">administrador</a> · <a href="?rol=lectura">sólo lectura</a></span>
+		<!-- Sólo del ejemplo: contra qué ARCA opera tu API key (diagnostico.js). -->
+		<span id="entorno" class="entorno" hidden></span>
+	</header>
+	<main>
+		<h1>Alta de clientes</h1>
+		<p class="caso">
+			Con NanoFactura para plataformas, cada cliente de tu sistema factura con su propia empresa, administrada por la
+			tuya. <code>&lt;nanofactura-company-onboarding&gt;</code> la da de alta y la deja lista para facturar.
+		</p>
+		<!-- Sólo del ejemplo: cada número es otro cliente de tu sistema (alta.js). -->
+		<form id="otro-cliente" class="otro-cliente">
+			<label for="numero">Cliente n.º</label>
+			<input id="numero" inputmode="numeric" pattern="\d{1,9}" maxlength="9" value="{{CLIENTE}}" required>
+			<button type="submit">Abrir</button>
+			<span class="ayuda">Otro número es otro cliente, con su propia empresa.</span>
+		</form>
+		<p class="dato">
+			Su empresa en NanoFactura: <code id="id-empresa">{{ID_EMPRESA_ADMINISTRADA}}</code> ·
+			<a href="/clientes/{{CLIENTE}}/comprobantes">Sus comprobantes</a>
+		</p>
+		<p id="estado" class="estado">Dalo de alta para que pueda facturar.</p>
+		<!-- Sólo del ejemplo: diagnostico.js explica acá por qué el brick no aparece. -->
+		<div id="diagnostico" class="diagnostico" hidden></div>
+
+		<!-- El brick de alta. alta.js lo monta con fetchToken, y lo vuelve a montar si el id está tomado. -->
+		<div id="alta"></div>
+
+		<h2>Eventos</h2>
+		<ol id="eventos" class="eventos"></ol>
+	</main>
+</body>
+</html>

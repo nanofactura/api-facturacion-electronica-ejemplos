@@ -60,7 +60,7 @@ class NanoFacturaError(Exception):
 
         Cada servicio se autoriza por separado (``wsfe`` para emitir, los de padrón para
         consultarlo), en el Administrador de Relaciones con Clave Fiscal:
-        https://asistentefacturaelectronica.com/ayuda/api/certificado-arca
+        https://nanofactura.com/devs/api/certificado-arca
         """
         return "computador no autorizado" in self.message.lower()
 

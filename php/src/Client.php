@@ -7,7 +7,7 @@ namespace NanoFactura;
 /**
  * Cliente de la API de facturación electrónica de NanoFactura.
  *
- * Documentación: https://asistentefacturaelectronica.com/ayuda/api
+ * Documentación: https://nanofactura.com/devs/api
  *
  * No tiene dependencias: usa cURL, que viene con PHP.
  */
@@ -63,7 +63,7 @@ final class Client
      * Devuelve el comprobante con `quota` agregado: el estado del cupo mensual viaja al lado de
      * `result` y no adentro, porque es de la empresa y no del comprobante. Puede ser null.
      *
-     * @see https://asistentefacturaelectronica.com/ayuda/api/emitir-comprobante
+     * @see https://nanofactura.com/devs/api/emitir-comprobante
      */
     public function emitirComprobante(array $payload): array
     {
@@ -78,7 +78,7 @@ final class Client
      * Lista comprobantes del entorno de la clave.
      *
      * @return array{comprobantes: array, total: int} `total` es cuántos matchean el filtro, no los de la página.
-     * @see https://asistentefacturaelectronica.com/ayuda/api/consultar-comprobantes
+     * @see https://nanofactura.com/devs/api/consultar-comprobantes
      */
     public function listarComprobantes(array $filtros = []): array
     {
@@ -92,7 +92,7 @@ final class Client
      * listado. Si no existe —o es del otro entorno— lanza `ApiException` con `errorCode`
      * `NOT_FOUND` y `status` 404.
      *
-     * @see https://asistentefacturaelectronica.com/ayuda/api/consultar-comprobantes#un-comprobante-por-id
+     * @see https://nanofactura.com/devs/api/consultar-comprobantes#un-comprobante-por-id
      */
     public function obtenerComprobante(int|string $invoiceId): array
     {
@@ -107,7 +107,7 @@ final class Client
      * esperarPdf().
      *
      * @param int[] $versiones 1 original, 2 duplicado, 3 triplicado.
-     * @see https://asistentefacturaelectronica.com/ayuda/api/pdf-y-email
+     * @see https://nanofactura.com/devs/api/pdf-y-email
      */
     public function descargarPdf(int|string $invoiceId, array $versiones = [1]): string
     {
@@ -234,7 +234,7 @@ final class Client
      *
      * @param string $moneda Código de ARCA: `Moneda::DOLAR`.
      * @param string|null $fecha La del comprobante, YYYYMMDD.
-     * @see https://asistentefacturaelectronica.com/ayuda/api/consultas-arca#cotización-de-una-moneda
+     * @see https://nanofactura.com/devs/api/consultas-arca#cotización-de-una-moneda
      */
     public function consultarCotizacion(string $moneda, ?string $fecha = null): array
     {
@@ -255,6 +255,193 @@ final class Client
     public function datosEmpresa(): array
     {
         return $this->request('GET', '/details');
+    }
+
+    // ── Bricks ───────────────────────────────────────────────────────────────
+
+    /**
+     * El token de NanoFactura Bricks para esta empresa: un JWT HS256 firmado con la API key de este
+     * cliente, que tiene que ser apta para Bricks. No llama a la API.
+     *
+     * @param list<string> $scope  ['issuer:write', 'certificates:write', 'points-of-sale:write']
+     * @param string $origin  El origen exacto de tu página: https://app.tusistema.com
+     * @param string $actor  Tu referencia al usuario que opera. Queda en la bitácora.
+     * @param int $duracion  Segundos, hasta 900.
+     * @param int|null $ahora  Segundos desde 1970. Sólo para probar contra el vector de prueba.
+     * @param string|null $idEmpresaAdministrada  Sólo para el brick de alta: el id de la empresa administrada.
+     *
+     * Con NanoFactura para plataformas, el de la empresa de un cliente se firma con tu API key y un cliente
+     * con su id: `(new Client(idEmpresa: 'acme-4821'))->crearTokenBrick(...)`.
+     *
+     * @see https://nanofactura.com/devs/bricks/token
+     */
+    public function crearTokenBrick(
+        array $scope,
+        string $origin,
+        string $actor,
+        int $duracion = 600,
+        ?int $ahora = null,
+        ?string $idEmpresaAdministrada = null,
+    ): string {
+        if ($scope === [] || count($scope) > 8 || count(array_unique($scope)) !== count($scope)) {
+            throw new \InvalidArgumentException('scope tiene que tener entre 1 y 8 scopes, sin repetir.');
+        }
+        if (!preg_match('#^https?://[^/]+$#', $origin)) {
+            throw new \InvalidArgumentException('origin es el origen exacto de la página, sin ruta ni barra final: https://app.tusistema.com');
+        }
+        if ($actor === '') {
+            throw new \InvalidArgumentException('Falta actor: tu referencia al usuario que opera.');
+        }
+        if ($duracion < 1 || $duracion > 900) {
+            throw new \InvalidArgumentException('La duración va de 1 a 900 segundos.');
+        }
+        if ($idEmpresaAdministrada !== null && ($idEmpresaAdministrada === $this->idEmpresa || !preg_match(self::ID_EMPRESA, $idEmpresaAdministrada))) {
+            throw new \InvalidArgumentException('idEmpresaAdministrada tiene de 4 a 20 letras minúsculas, números o guiones, y no es tu empresa.');
+        }
+
+        $ahora ??= time();
+        $header = ['alg' => 'HS256', 'typ' => 'JWT'];
+        $payload = [
+            'company' => $this->idEmpresa,
+            ...($idEmpresaAdministrada !== null ? ['child' => $idEmpresaAdministrada] : []),
+            'scope' => array_values($scope),
+            'iat' => $ahora,
+            'exp' => $ahora + $duracion,
+            'origin' => $origin,
+            'actor' => $actor,
+        ];
+        // Sin escapar barras ni acentos: el JSON tiene que ser el mismo que arma cualquier otro lenguaje.
+        $json = static fn (array $valor): string => json_encode($valor, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $entrada = self::base64url($json($header)) . '.' . self::base64url($json($payload));
+
+        return $entrada . '.' . self::base64url(hash_hmac('sha256', $entrada, $this->apiKey, true));
+    }
+
+    private static function base64url(string $datos): string
+    {
+        return rtrim(strtr(base64_encode($datos), '+/', '-_'), '=');
+    }
+
+    // ── Empresas administradas (NanoFactura para plataformas) ────────────────
+
+    /** Las reglas del id de una empresa: de 4 a 20 letras minúsculas, números o guiones. */
+    private const ID_EMPRESA = '/^[a-z0-9-]{4,20}$/';
+
+    /**
+     * El id recomendado para la empresa de un cliente: tu marca y tu número de cliente, con un sufijo desde
+     * el segundo intento. idEmpresaAdministrada('Acme', 4821) es `acme-4821`; con intento 2, `acme-4821-2`.
+     *
+     * Pasa a minúsculas, saca acentos y lo que no vale, y recorta la marca para que entre en 20 caracteres.
+     * El id es único en todo NanoFactura: si el alta responde COMPANY_ID_UNAVAILABLE, probá el intento
+     * siguiente, y guardá el que quedó.
+     *
+     * @see https://nanofactura.com/devs/api/empresas-de-clientes#el-id-de-cada-cliente
+     */
+    public static function idEmpresaAdministrada(string $marca, string|int $idCliente, int $intento = 1): string
+    {
+        $limpiar = static function (string $texto): string {
+            // Sin acentos, como en los otros lenguajes: con intl, separando las marcas; sin intl, las del
+            // castellano. iconv con TRANSLIT da resultados distintos según el sistema.
+            $sinAcentos = class_exists(\Normalizer::class)
+                ? preg_replace('/\p{Mn}+/u', '', \Normalizer::normalize($texto, \Normalizer::FORM_D))
+                : strtr($texto, [
+                    'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n',
+                    'Á' => 'A', 'É' => 'E', 'Í' => 'I', 'Ó' => 'O', 'Ú' => 'U', 'Ü' => 'U', 'Ñ' => 'N',
+                ]);
+            return trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($sinAcentos)), '-');
+        };
+        if ($intento < 1) {
+            throw new \InvalidArgumentException('El intento arranca en 1.');
+        }
+        $cliente = $limpiar((string) $idCliente);
+        if ($cliente === '') {
+            throw new \InvalidArgumentException('Falta el id del cliente.');
+        }
+        $sufijo = $intento > 1 ? "-{$intento}" : '';
+        $lugarParaLaMarca = 20 - strlen($cliente) - strlen($sufijo) - 1;
+        if ($lugarParaLaMarca < 1) {
+            throw new \InvalidArgumentException('El id del cliente no entra en 20 caracteres: usá un número correlativo.');
+        }
+        $marcaCorta = rtrim(substr($limpiar($marca), 0, $lugarParaLaMarca), '-');
+        if ($marcaCorta === '') {
+            throw new \InvalidArgumentException('Falta la marca.');
+        }
+        $id = "{$marcaCorta}-{$cliente}{$sufijo}";
+        if (!preg_match(self::ID_EMPRESA, $id)) {
+            throw new \InvalidArgumentException("{$id} no es un id válido: tiene de 4 a 20 letras minúsculas, números o guiones.");
+        }
+
+        return $id;
+    }
+
+    /**
+     * Da de alta la empresa de un cliente. Si ya es un cliente tuyo, la devuelve igual. Si el id es de otra
+     * empresa, lanza una ApiException con errorCode COMPANY_ID_UNAVAILABLE: ver darDeAltaCliente().
+     *
+     * Sólo el id es obligatorio. Sin la CUIT, la completa tu cliente en el brick de alta, o repetís el alta con
+     * ella. Con la CUIT va también $emailContacto.
+     *
+     * @see https://nanofactura.com/devs/api/empresas-de-clientes#alta-crea-una-empresa-administrada
+     */
+    public function crearEmpresaAdministrada(string $idEmpresaAdministrada, ?string $cuit = null, ?string $razonSocial = null, ?string $emailContacto = null, ?int $condIVA = null, ?string $inicioActividades = null): array
+    {
+        return $this->request('POST', '/companies', [
+            'companyId' => $idEmpresaAdministrada,
+            'cuit' => $cuit,
+            'razonSocial' => $razonSocial,
+            'contactEmail' => $emailContacto,
+            'condIVA' => $condIVA,
+            'inicioActividades' => $inicioActividades,
+        ]);
+    }
+
+    /**
+     * El alta con el id recomendado: prueba idEmpresaAdministrada($marca, $idCliente, $intento) desde el primer
+     * intento hasta que uno esté libre. Devuelve la empresa: guardá su `companyId`.
+     */
+    public function darDeAltaCliente(string $marca, string|int $idCliente, ?string $cuit = null, ?string $razonSocial = null, ?string $emailContacto = null, ?int $condIVA = null, ?string $inicioActividades = null, int $intentos = 5): array
+    {
+        for ($intento = 1; ; $intento++) {
+            try {
+                return $this->crearEmpresaAdministrada(self::idEmpresaAdministrada($marca, $idCliente, $intento), $cuit, $razonSocial, $emailContacto, $condIVA, $inicioActividades);
+            } catch (ApiException $e) {
+                if ($e->errorCode !== 'COMPANY_ID_UNAVAILABLE' || $intento >= $intentos) {
+                    throw $e;
+                }
+            }
+        }
+    }
+
+    /**
+     * Las empresas de tus clientes, de la última alta a la primera. Filtros: q (comienzo del id o de la
+     * CUIT), deleted ('true' o 'false'), limit y cursor. Devuelve ['results' => ..., 'nextCursor' => ...].
+     *
+     * @see https://nanofactura.com/devs/api/empresas-de-clientes#listado
+     */
+    public function listarEmpresasAdministradas(array $filtros = []): array
+    {
+        return $this->request('GET', '/companies', query: $filtros);
+    }
+
+    /**
+     * Cambia el email de contacto de la empresa de un cliente. Devuelve la empresa, como en el listado.
+     *
+     * @see https://nanofactura.com/devs/api/empresas-de-clientes#email-de-contacto
+     */
+    public function actualizarEmailContacto(string $idEmpresaAdministrada, string $emailContacto): array
+    {
+        return $this->request('PATCH', '/companies/' . rawurlencode($idEmpresaAdministrada), ['contactEmail' => $emailContacto]);
+    }
+
+    /**
+     * Elimina la empresa de un cliente, con sus comprobantes, certificados y puntos de venta. No se puede
+     * deshacer: sus datos se borran del todo en `purgeDate`.
+     *
+     * @see https://nanofactura.com/devs/api/empresas-de-clientes#eliminación
+     */
+    public function eliminarEmpresaAdministrada(string $idEmpresaAdministrada): array
+    {
+        return $this->request('DELETE', '/companies/' . rawurlencode($idEmpresaAdministrada));
     }
 
     // ── Interno ──────────────────────────────────────────────────────────────

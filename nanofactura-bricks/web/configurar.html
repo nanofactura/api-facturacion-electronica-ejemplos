@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Sistema Ejemplo · Falta configurar</title>
+	<link rel="stylesheet" href="/estilos.css">
+</head>
+<body>
+	<header class="barra">
+		<span class="marca">Sistema Ejemplo <small>· con NanoFactura Bricks</small></span>
+	</header>
+	<main>
+		<!-- Sólo del ejemplo: sale en lugar de las páginas mientras falte algo en el .env. -->
+		<h1>Falta configurar el ejemplo</h1>
+		<p class="estado">{{PROBLEMA}}</p>
+		<ol class="pasos">
+			<li>
+				Creá una API key <code>TEST_</code> con <b>«Usar también para NanoFactura Bricks»</b> marcada, en la app,
+				en <a href="https://asistentefacturaelectronica.com/app/administrar?seccion=api-keys" target="_blank" rel="noopener">Administrar → API Keys</a>.
+				Se muestra una sola vez.
+			</li>
+			<li>
+				En la raíz del repositorio, copiá <code>.env.example</code> a <code>.env</code> y completá:
+				<pre>NANOFACTURA_API_KEY=TEST_…
+NANOFACTURA_ID_EMPRESA=tu-empresa</pre>
+				El id de tu empresa está en la dirección de la app: <code>…/app/comprobantes/tu-empresa</code>.
+			</li>
+			<li>Reiniciá el servidor y recargá esta página.</li>
+		</ol>
+	</main>
+</body>
+</html>

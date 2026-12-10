@@ -30,7 +30,7 @@ echo '   Puntos venta: ' . ($estado['pos'] ? 'sí' : 'NO') . "\n";
 
 if (!$estado['certificates'] || !$estado['pos']) {
     echo "\n⚠️ Falta configuración para poder emitir.\n";
-    echo "  https://asistentefacturaelectronica.com/ayuda/api/certificado-arca\n";
+    echo "  https://nanofactura.com/devs/api/certificado-arca\n";
     exit(1);
 }
 

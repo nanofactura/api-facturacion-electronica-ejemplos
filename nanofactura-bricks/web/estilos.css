@@ -1,0 +1,153 @@
+body {
+	margin: 0;
+	font-family: system-ui, sans-serif;
+	background: #f6f4ef;
+	color: #222;
+}
+
+.barra {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 24px;
+	padding: 12px 16px;
+	background: #2d2a26;
+	color: #fff;
+}
+
+.marca small {
+	opacity: 0.7;
+}
+
+.barra nav {
+	display: flex;
+	gap: 16px;
+}
+
+.barra a {
+	color: inherit;
+	text-decoration: none;
+	opacity: 0.75;
+}
+
+.barra a[aria-current='page'],
+.rol[data-rol='administrador'] a[href='?rol=administrador'],
+.rol[data-rol='lectura'] a[href='?rol=lectura'] {
+	opacity: 1;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+
+/* El rol y el entorno van a la derecha de la barra: el rol empuja, el entorno lo sigue. */
+.rol {
+	margin-left: auto;
+	font-size: 14px;
+}
+
+.entorno {
+	padding: 2px 8px;
+	border-radius: 4px;
+	font-size: 13px;
+	background: #dde8fb;
+	color: #1d3f8a;
+}
+
+.entorno.produccion {
+	background: #fbe1dd;
+	color: #8a1d12;
+}
+
+.caso {
+	color: #444;
+}
+
+.otro-cliente {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 16px 0 8px;
+	font-size: 14px;
+}
+
+.otro-cliente label {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.otro-cliente input:not([type='radio']) {
+	width: 8em;
+	padding: 4px 6px;
+	font: inherit;
+}
+
+.otro-cliente button {
+	padding: 4px 12px;
+	font: inherit;
+}
+
+.otro-cliente .ayuda {
+	color: #666;
+}
+
+.dato {
+	font-size: 14px;
+}
+
+main {
+	max-width: 880px;
+	margin: 0 auto;
+	padding: 16px;
+}
+
+.estado {
+	padding: 8px 12px;
+	border-left: 4px solid #c9a227;
+	background: #fff;
+}
+
+.estado.lista {
+	border-left-color: #0a7d4f;
+}
+
+.diagnostico {
+	margin: 12px 0;
+	padding: 8px 12px;
+	border-left: 4px solid #b3261e;
+	background: #fff;
+}
+
+.diagnostico p {
+	margin: 0 0 4px;
+}
+
+.diagnostico code {
+	font-size: 12px;
+	color: #555;
+}
+
+.pasos li {
+	margin-bottom: 12px;
+}
+
+.pasos pre {
+	padding: 8px 12px;
+	background: #fff;
+}
+
+.eventos {
+	padding: 0;
+	list-style: none;
+}
+
+.eventos li {
+	padding: 8px 0;
+	border-top: 1px solid #ddd;
+}
+
+.eventos pre {
+	margin: 4px 0 0;
+	font-size: 12px;
+	white-space: pre-wrap;
+}

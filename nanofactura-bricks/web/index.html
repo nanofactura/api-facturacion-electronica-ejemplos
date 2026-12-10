@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Sistema Ejemplo · Configuración de la facturación</title>
+	<link rel="stylesheet" href="/estilos.css">
+	<!-- sdk.js de NanoFactura. El servidor reemplaza la URL con NANOFACTURA_BRICKS_URL. -->
+	<script src="{{SDK_URL}}" async></script>
+	<script src="/diagnostico.js" defer></script>
+	<script src="/app.js" defer></script>
+</head>
+<body>
+	<header class="barra">
+		<span class="marca">Sistema Ejemplo <small>· con NanoFactura Bricks</small></span>
+		<nav>
+			<a href="/" aria-current="page">Configuración</a>
+			<a href="/clientes/1001">Alta de clientes</a>
+			<a href="/comprobantes">Comprobantes</a>
+		</nav>
+		<!-- Sólo del ejemplo: el rol del usuario de ejemplo. El servidor firma los scopes de ese rol (SCOPES). -->
+		<span class="rol" data-rol="{{ROL}}">Usuario: <a href="?rol=administrador">administrador</a> · <a href="?rol=lectura">sólo lectura</a></span>
+		<!-- Sólo del ejemplo: contra qué ARCA opera tu API key (diagnostico.js). -->
+		<span id="entorno" class="entorno" hidden></span>
+	</header>
+	<main>
+		<h1>Configuración de la facturación</h1>
+		<p class="caso">
+			La empresa de tu API key (<code>NANOFACTURA_ID_EMPRESA</code>) carga sus datos fiscales, su certificado de ARCA y
+			su punto de venta con <code>&lt;nanofactura-invoicing-settings&gt;</code>.
+		</p>
+		<p id="estado" class="estado">Configurá tu empresa para empezar a facturar.</p>
+		<!-- Sólo del ejemplo: diagnostico.js explica acá por qué el brick no aparece. -->
+		<div id="diagnostico" class="diagnostico" hidden></div>
+
+		<!-- El brick: datos fiscales, certificado y punto de venta. Pide el token con fetchToken (app.js). Muestra las
+		     secciones que habilita el scope del token. Con section="certificates" muestra sólo ésa, sin navegación, para
+		     cuando tu sistema ya tiene sus pestañas; tiene que estar en el scope. -->
+		<nanofactura-invoicing-settings id="facturacion" primary-color="#0a7d4f"></nanofactura-invoicing-settings>
+
+		<h2>Eventos</h2>
+		<ol id="eventos" class="eventos"></ol>
+	</main>
+</body>
+</html>

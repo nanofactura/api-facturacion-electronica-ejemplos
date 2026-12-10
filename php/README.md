@@ -4,12 +4,12 @@ Cliente y ejemplos para emitir **facturas electrónicas de ARCA (ex AFIP)** desd
 
 **Sin dependencias**: sólo cURL y JSON, que vienen con PHP.
 
-📖 [Documentación completa](https://asistentefacturaelectronica.com/ayuda/api)
+📖 [Documentación completa](https://nanofactura.com/devs/api)
 
 ## Requisitos
 
 - **PHP 8.1 o superior** con las extensiones `curl` y `json`
-- Una API key de NanoFactura → [cómo obtenerla](https://asistentefacturaelectronica.com/ayuda/api/api-keys)
+- Una API key de NanoFactura → [cómo obtenerla](https://nanofactura.com/devs/api/api-keys)
 
 ## Instalación
 
@@ -173,7 +173,7 @@ Son constantes de clase y no enums a propósito: se serializan a JSON como el en
 
 ## Enlaces
 
-- [Documentación de la API](https://asistentefacturaelectronica.com/ayuda/api)
-- [Campos y equivalencia con ARCA](https://asistentefacturaelectronica.com/ayuda/api/campos-arca)
-- [Errores](https://asistentefacturaelectronica.com/ayuda/api/errores)
-- [contacto@nanofactura.com](mailto:contacto@nanofactura.com)
+- [Documentación de la API](https://nanofactura.com/devs/api)
+- [Campos y equivalencia con ARCA](https://nanofactura.com/devs/api/campos-arca)
+- [Errores](https://nanofactura.com/devs/api/errores)
+- [hola@nanofactura.com](mailto:hola@nanofactura.com)

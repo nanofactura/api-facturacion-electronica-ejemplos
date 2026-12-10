@@ -13,7 +13,7 @@ namespace NanoFactura\Constants;
  * No hay código de "hora": lo habitual es usar UNIDADES con la cantidad de horas y aclararlo en la
  * descripción.
  *
- * https://asistentefacturaelectronica.com/ayuda/api/tablas/unidades-de-medida
+ * https://nanofactura.com/devs/api/tablas/unidades-de-medida
  */
 final class Unidad
 {

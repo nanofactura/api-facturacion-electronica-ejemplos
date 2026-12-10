@@ -100,7 +100,7 @@ $venta = [
     //
     // Ninguno hace falta para emitir. Los que usan constantes que este ejemplo todavía no importa
     // (Moneda, Tributo, Unidad) piden agregarlas a los `use` de arriba.
-    // Referencia: https://asistentefacturaelectronica.com/ayuda/api/emitir-comprobante
+    // Referencia: https://nanofactura.com/devs/api/emitir-comprobante
     //
     // 'idempotency' => 'TICKET-88213',           // tu clave única. Si no la mandás, el cliente genera un UUID
     // 'legend' => '¡Gracias por su compra!',     // leyenda impresa en el comprobante. Máx. 200

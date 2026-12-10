@@ -1,0 +1,11 @@
+{
+  "descripcion": "Con estos datos, cualquier implementación de crearTokenBrick tiene que devolver exactamente este token. La API key es ficticia.",
+  "apiKey": "TEST_0123456789abcdef0123456789abcdef",
+  "idEmpresa": "mi-empresa",
+  "scope": ["issuer:write", "points-of-sale:write"],
+  "origin": "https://app.vendor.com",
+  "actor": "usuario-4821",
+  "iat": 1793978100,
+  "duracion": 600,
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb21wYW55IjoibWktZW1wcmVzYSIsInNjb3BlIjpbImlzc3Vlcjp3cml0ZSIsInBvaW50cy1vZi1zYWxlOndyaXRlIl0sImlhdCI6MTc5Mzk3ODEwMCwiZXhwIjoxNzkzOTc4NzAwLCJvcmlnaW4iOiJodHRwczovL2FwcC52ZW5kb3IuY29tIiwiYWN0b3IiOiJ1c3VhcmlvLTQ4MjEifQ.jOpsbod8v-K0dhlqB_Li_IvYIBqSMGnoZrygUy2HQaw"
+}

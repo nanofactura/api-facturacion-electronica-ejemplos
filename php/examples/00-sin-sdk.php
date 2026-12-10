@@ -17,20 +17,37 @@ declare(strict_types=1);
  *   php examples/00-sin-sdk.php
  */
 
-// Lectura mínima del .env de la raíz, sólo para que el ejemplo corra sin instalar nada. En tu
-// sistema esto son variables de entorno, o vlucas/phpdotenv.
-$rutaEnv = __DIR__ . '/../../.env';
-if (file_exists($rutaEnv)) {
-    foreach (file($rutaEnv, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $linea) {
-        $linea = trim($linea);
-        if ($linea !== '' && !str_starts_with($linea, '#') && str_contains($linea, '=')) {
-            [$clave, $valor] = explode('=', $linea, 2);
-            if (getenv(trim($clave)) === false) {
-                putenv(trim($clave) . '=' . trim($valor));
-            }
+// El .env de la raíz, sólo para que el ejemplo corra sin instalar nada. En tu sistema esto son variables de
+// entorno, o vlucas/phpdotenv.
+/**
+ * Lee el .env como Node (`--env-file`): `export` opcional, `#` empieza un comentario fuera de las comillas, entre
+ * comillas dobles `\n` es un salto de línea, la última definición gana y lo que ya está en el entorno no se pisa.
+ */
+function cargarEnv(string $ruta): void
+{
+    if (!file_exists($ruta)) {
+        return;
+    }
+    $patron = '/^[ \t]*(?:export[ \t]+)?([\w.-]+)[ \t]*=[ \t]*("[^"]*"|\'[^\']*\'|`[^`]*`|[^#\r\n]*)/m';
+    preg_match_all($patron, (string) file_get_contents($ruta), $definiciones, PREG_SET_ORDER);
+    $valores = [];
+    foreach ($definiciones as [, $clave, $valor]) {
+        $valor = trim($valor);
+        $comilla = $valor[0] ?? '';
+        if (strlen($valor) > 1 && str_contains('"\'`', $comilla) && str_ends_with($valor, $comilla)) {
+            $valor = substr($valor, 1, -1);
+            $valor = $comilla === '"' ? str_replace('\n', "\n", $valor) : $valor;
+        }
+        $valores[$clave] = $valor;
+    }
+    foreach ($valores as $clave => $valor) {
+        if (getenv($clave) === false) {
+            putenv("{$clave}={$valor}");
         }
     }
 }
+
+cargarEnv(__DIR__ . '/../../.env');
 
 $apiKey = getenv('NANOFACTURA_API_KEY');
 $idEmpresa = getenv('NANOFACTURA_ID_EMPRESA');
@@ -89,7 +106,7 @@ $comprobante = [
 
     // ── Opcionales ───────────────────────────────────────────────────────────
     //
-    // Referencia completa: https://asistentefacturaelectronica.com/ayuda/api/emitir-comprobante
+    // Referencia completa: https://nanofactura.com/devs/api/emitir-comprobante
 
     // 'externalReference' => 'PEDIDO-2026-00042', // tu identificador. Es el único campo por el que
     //                                            // después podés BUSCAR el comprobante en el listado
